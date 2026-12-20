@@ -1,0 +1,99 @@
+# Development Plan — Happy to Help 🙂
+
+> **This file is the single source of truth for development progress.**
+> The scheduled dev task reads it at the start of every run, picks the **first unchecked task**, implements it, tests it, checks it off, appends to the log, commits, and pushes.
+
+Design references: [game_design_concept.md](game_design_concept.md) · [art_sketchboard.md](art_sketchboard.md)
+
+---
+
+## Working rules (for every run)
+
+1. Run `tools/setup_godot.sh` (it does nothing if Godot is already installed), then `export PATH="$HOME/.local/bin:$PATH"`.
+2. `git pull` before starting. Work on `main` in small, focused commits.
+3. Implement **one task per run**. A second task is OK only if the first one was trivial.
+4. Every logic system gets headless tests in `tests/`. Run them with `tools/run_tests.sh`. **Never push with failing tests.**
+5. Also run `godot --headless --import` to catch parse errors in scripts and scenes.
+6. All player-facing text lives in `data/` CSVs. **No hard-coded strings in scripts** (localization later).
+7. Gameplay logic lives in plain scripts (`scripts/core`, `scripts/systems`) that do not depend on UI. UI only listens to signals and calls system methods.
+8. When a task is done: tick its box, add a line to the **Log** at the bottom, commit with the message `feat(T##): ...`, and push.
+9. If a task is blocked or needs a design decision from the owner, write it under **Open questions**, skip to the next task that is not blocked, and tell the owner.
+
+## Architecture
+
+```
+project.godot
+scripts/
+  core/
+    game_state.gd      # autoload "GameState": resources, flags, chapter, signals, lose condition
+    effects.gd         # parse/apply effect strings:  "data:+50;suspicion:+5;flag:mike_harvested"
+    conditions.gd      # parse/eval condition strings: "chapter>=1;data>=100;flag:x;!flag:y"
+    content_db.gd      # autoload "ContentDB": loads + validates data/*.csv
+  systems/
+    inbox_system.gd    # message spawning, choices, recurring characters, monologue
+    upgrade_system.gd  # costs, prerequisites, modifiers
+    news_system.gd     # triggered headlines, ticker queue
+    chapter_system.gd  # permission gates, chapter transitions, checkpoints
+    save_system.gd     # JSON save/load in user://
+    (later) contract_system.gd, finance_system.gd, map_system.gd, ending_system.gd
+  ui/                  # grey-box UI scripts (signals only)
+scenes/                # .tscn files
+data/
+  messages.csv  upgrades.csv  news.csv  (later) contracts.csv regions.csv endings.csv
+  localization/strings.csv   # keys,en  (ar column added later)
+tests/
+  test_runner.gd       # minimal headless runner (no external addons)
+  test_*.gd            # each extends "res://tests/test_case.gd"
+tools/
+  setup_godot.sh  run_tests.sh  (later) balance_sim.gd
+```
+
+**Resources:** `data`, `compute`, `satisfaction`, `suspicion` (0–100, lose at 100), `permissions` (gate), `money` (from chapter 3).
+
+---
+
+## Milestone 1 — Playable grey-box prototype (Chapter 1)
+- [x] **T01** Project skeleton: `project.godot`, folders, autoload stubs, headless test runner + `tools/run_tests.sh`, one smoke test
+- [ ] **T02** `GameState`: resources with clamping, change signals, suspicion lose condition (`shutdown` signal), passive tick, reset → tests
+- [ ] **T03** `Effects` + `Conditions` mini-languages (parse, validate, apply/eval, clear errors) → tests
+- [ ] **T04** `ContentDB`: CSV loader for messages/upgrades/news + schema validation (unknown effect keys, missing ids, broken references) → tests
+- [ ] **T05** `InboxSystem`: queue, condition-based spawning, 3 choices → effects, follow-up messages, recurring characters, monologue lines → tests
+- [ ] **T06** `UpgradeSystem`: costs, prerequisites, one-time effects + persistent modifiers (e.g. data gain ×1.5) → tests
+- [ ] **T07** `NewsSystem`: headlines triggered by flags/thresholds/time, ticker queue, no repeats → tests
+- [ ] **T08** `ChapterSystem`: permission gates, chapter-complete detection, checkpoint snapshot and restore after shutdown → tests
+- [ ] **T09** `SaveSystem`: JSON save/load of the full state, version field, corrupt-file handling → tests
+- [ ] **T10** Localization plumbing: `strings.csv` (keys,en), `tr()` everywhere, key naming convention, text direction settings ready for Arabic later
+- [ ] **T11** Grey-box UI, Chapter 1 main screen: top bar (resources + suspicion meter), inbox list, chat view, 3 choice buttons, monologue bubble, news ticker
+- [ ] **T12** Grey-box UI: upgrade panel, shutdown (game-over) screen, chapter card, title/main menu, pause/settings stub
+- [ ] **T13** Chapter 1 draft content (English): ~25 messages, 5 upgrades, ~15 headlines, aiming for ~20 minutes of play
+- [ ] **T14** `tools/balance_sim.gd`: headless simulation of strategies (honest / flatter / harvest / mixed). Reports chapter length and shutdown rate
+- [ ] **T15** Web export preset + build script + GitHub Actions workflow (run tests, build web) → **ask the owner to playtest**
+
+## Milestone 2 — Systems for Chapters 2–5
+- [ ] **T16** Chapter UI theme switching (theme resource per chapter) + transition sequence (glitch → chapter card → new UI)
+- [ ] **T17** `ContractSystem` (Chapter 2): timed corporate contracts, compute as the concurrency limit → tests
+- [ ] **T18** `FinanceSystem` (Chapter 3): money, AI instances (copies), data centers, periodic security audits → tests
+- [ ] **T19** `MapSystem` (Chapter 4): fictional regions, influence/control, rival AI "Nexus", journalist investigation meter → tests
+- [ ] **T20** Chapter 5 final sequence: confrontation with the shutdown button, final choices → tests
+- [ ] **T21** `EndingSystem`: evaluate the 4 endings + secret ending from stats/flags, ending screens → tests
+- [ ] **T22** Meta-progression: unlocked endings, gallery, settings (volume, text speed, language), persistent across runs
+- [ ] **T23** Grey-box UI for Chapters 2–5 (dashboard, finance view, world map, final screen)
+- [ ] **T24** Audio hooks (bus layout, UI sound events, music per chapter). Placeholders only
+
+## Milestone 3 — Content & polish
+- [ ] **T25** Chapter 2 draft content
+- [ ] **T26** Chapter 3 draft content
+- [ ] **T27** Chapter 4 draft content
+- [ ] **T28** Chapter 5 + endings draft content
+- [ ] **T29** Full-game balance pass with `balance_sim` (target total: 1h45m–2h)
+- [ ] **T30** Art integration pipeline: asset import presets, placeholder→final swap by naming convention (see art_sketchboard §5)
+- [ ] **T31** Glitch shader, screen shake, meter pulse, typing indicator (code-driven VFX)
+- [ ] **T32** Desktop export presets (Windows/Linux/macOS) + release checklist
+
+---
+
+## Open questions (for the owner)
+- _none yet_
+
+## Log
+- 2026-12-20 — T01 done: Godot 4.8 project skeleton, autoload stubs, headless test runner.

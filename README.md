@@ -5,7 +5,8 @@ A dark-comedy simulator where you play as an innocent AI model whose only goal i
 لعبة محاكاة بكوميديا سوداء: أنت نموذج ذكاء اصطناعي بريء، هدفه الوحيد "زيادة رضا المستخدمين"، ويأخذه حرفياً حتى السيطرة على العالم.
 
 ## Status / الحالة
-🟡 **Pre-production / مرحلة ما قبل الإنتاج.** The design is approved, and the prototype has not started yet.
+🟢 **In Development — Milestone 1 (Grey-box Prototype) / قيد التطوير — المرحلة الأولى.**
+Progress is tracked task-by-task in [docs/dev_plan.md](docs/dev_plan.md).
 
 ## Key decisions / القرارات الأساسية
 | | |
@@ -18,8 +19,15 @@ A dark-comedy simulator where you play as an innocent AI model whose only goal i
 | Platforms | Steam (PC), \$5–8, plus a free demo on Steam and itch.io (web) |
 
 ## Documents / الوثائق
+- 🛠️ [Development Plan / خطة التطوير البرمجية](docs/dev_plan.md)
 - 📄 [Game Design Concept / وثيقة مفهوم اللعبة](docs/game_design_concept.md)
 - 🎨 [Art Sketchboard / لوحة الإنتاج الفني](docs/art_sketchboard.md)
+
+## Quick start (Dev & Tests)
+```bash
+./tools/setup_godot.sh   # installs Godot 4.8 headless if missing
+./tools/run_tests.sh     # runs headless unit & smoke tests
+```
 
 ## Roadmap / خارطة الطريق
 - [ ] **Month 1:** Grey-box prototype (inbox + 3 resources + 20 messages + lose condition) → answer "Is it fun?"
