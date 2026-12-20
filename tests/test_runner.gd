@@ -6,6 +6,8 @@ extends SceneTree
 
 const TEST_DIR := "res://tests"
 
+var _finished := false
+
 
 func _initialize() -> void:
 	var filter := ""
@@ -25,8 +27,9 @@ func _initialize() -> void:
 		if filter != "" and not file.contains(filter):
 			continue
 		var script: GDScript = load("%s/%s" % [TEST_DIR, file])
-		if script == null:
-			all_failures.append("%s: failed to load script" % file)
+		if script == null or not script.can_instantiate():
+			all_failures.append("%s: failed to load or compile script" % file)
+			print("FAIL %s" % file)
 			continue
 		var suite: Object = script.new()
 		var file_failures_before := all_failures.size()
@@ -51,4 +54,12 @@ func _initialize() -> void:
 	for f in all_failures:
 		printerr("  ✗ " + f)
 	print("Tests run: %d, failures: %d" % [total, all_failures.size()])
+	_finished = true
 	quit(0 if all_failures.is_empty() else 1)
+
+
+func _process(_delta: float) -> bool:
+	if not _finished:
+		printerr("  ✗ test_runner aborted before quit() in _initialize()")
+		quit(1)
+	return true

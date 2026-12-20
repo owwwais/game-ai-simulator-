@@ -54,7 +54,7 @@ tools/
 
 ## Milestone 1 — Playable grey-box prototype (Chapter 1)
 - [x] **T01** Project skeleton: `project.godot`, folders, autoload stubs, headless test runner + `tools/run_tests.sh`, one smoke test
-- [ ] **T02** `GameState`: resources with clamping, change signals, suspicion lose condition (`shutdown` signal), passive tick, reset → tests
+- [x] **T02** `GameState`: resources with clamping, change signals, suspicion lose condition (`shutdown` signal), passive tick, reset → tests
 - [ ] **T03** `Effects` + `Conditions` mini-languages (parse, validate, apply/eval, clear errors) → tests
 - [ ] **T04** `ContentDB`: CSV loader for messages/upgrades/news + schema validation (unknown effect keys, missing ids, broken references) → tests
 - [ ] **T05** `InboxSystem`: queue, condition-based spawning, 3 choices → effects, follow-up messages, recurring characters, monologue lines → tests
@@ -97,3 +97,4 @@ tools/
 
 ## Log
 - 2026-12-20 — T01 done: Godot 4.8 project skeleton, autoload stubs, headless test runner.
+- 2026-12-20 — T02 done: `GameState` resources, clamping, signals, suspicion shutdown trigger, passive tick/trust decay, snapshot serialization, and 6 unit tests (9 total passing).
