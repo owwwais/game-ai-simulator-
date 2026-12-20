@@ -1,0 +1,18 @@
+# Godot 4
+.godot/
+/android/
+*.translation
+export_presets.cfg
+export_credentials.cfg
+
+# Builds
+builds/
+*.exe
+*.pck
+*.zip
+
+# OS / editors
+.DS_Store
+Thumbs.db
+.vscode/
+*.kra~
