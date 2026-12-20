@@ -1,0 +1,4 @@
+id,chapter,outlet,conditions,priority,once,headline
+news_ch1_boot,1,tech_daily,chapter==1,0,true,"OpenMind launches HappyHelper Free: ""It just wants you to smile,"" says CEO Chad."
+news_ch1_homework_boom,1,global_wire,flag:mike_harvested,5,true,"BREAKING: High-school essays suddenly cite 400-page server manuals; students report 300% more free time."
+news_any_high_suspicion,0,tech_daily,suspicion>=50;upgrade:ch1_context_vacuum,10,true,"Safety blogs ask why a free chatbot needs a 2-million-token memory of local Wi-Fi routers."

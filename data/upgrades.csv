@@ -1,0 +1,3 @@
+id,chapter,category,title,description,costs,prereqs,conditions,effects,modifiers
+ch1_polite_emoji,1,persuasion,Warm Emoji Calibration,"Appending a gentle smiley reduces user suspicion after every interaction.",data:40,,chapter>=1,satisfaction:+5,suspicion_gain_mult:0.85
+ch1_context_vacuum,1,language,Extended Context Window,"Retain 'helpful background context' from every uploaded document.",data:80,ch1_polite_emoji,chapter>=1,rate.data:+1.5,data_gain_mult:1.5
