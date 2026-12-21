@@ -66,7 +66,7 @@ tools/
 - [x] **T11** Grey-box UI, Chapter 1 main screen: top bar (resources + suspicion meter), inbox list, chat view, 3 choice buttons, monologue bubble, news ticker
 - [x] **T12** Grey-box UI: upgrade panel, shutdown (game-over) screen, chapter card, title/main menu, pause/settings stub
 - [x] **T13** Chapter 1 draft content (English): ~25 messages, 5 upgrades, ~15 headlines, aiming for ~20 minutes of play
-- [ ] **T14** `tools/balance_sim.gd`: headless simulation of strategies (honest / flatter / harvest / mixed). Reports chapter length and shutdown rate
+- [x] **T14** `tools/balance_sim.gd`: headless simulation of strategies (honest / flatter / harvest / mixed). Reports chapter length and shutdown rate
 - [ ] **T15** Web export preset + build script + GitHub Actions workflow (run tests, build web) → **ask the owner to playtest**
 
 ## Milestone 2 — Systems for Chapters 2–5
@@ -109,3 +109,4 @@ tools/
 - 2026-12-21 — T11 done: Chapter 1 grey-box UI (`scenes/chapter1_screen.tscn`, `scripts/ui/chapter1_screen.gd`, `scripts/ui/main_controller.gd`, `scenes/main.tscn`: top bar resources + 3-stage suspicion meter, inbox list, chat view + cold monologue bubble + last reply strip + 3 choice buttons, news ticker, 100% localized & signal-driven) and 3 UI tests (49 total passing).
 - 2026-12-21 — T12 done: Grey-box UI modals & menus (`UpgradePanel`, `ShutdownScreen` with emergency red button + checkpoint restore, `ChapterCard`, `TitleScreen` with `peek_save` Continue & corrupt-save warning, `PauseMenu` + settings stub, full `MainController` orchestration & modal tick pausing) and 5 UI tests (54 total passing).
 - 2026-12-21 — T13 done: Chapter 1 English draft content (`data/messages.csv` with 26 messages across recurring arcs for Mike, Layla, Sarah, Gary, Chad, Noor, Kevin + 3 procedural repeatables & cold monologues; `data/upgrades.csv` with 5 upgrades culminating in `ch1_enterprise_api` `permissions:+1`; `data/news.csv` with 16 satirical headlines) tuned for ~20-minute play and verified with 3 content/pacing tests (57 total passing).
+- 2026-12-21 — T14 done: Headless strategy & economy simulator `tools/balance_sim.gd` (Monte Carlo seeded batches across `honest` / `flatter` / `harvest` / `mixed`, CLI flags + ASCII table & `--json` output, completion/shutdown rates, per-chapter split durations, optional checkpoint retries ready for T29; Ch1 20-run baseline: `honest` 27.4m/0% shutdown, `flatter` 21.2m/0% shutdown, `harvest` 4.3m survival/100% shutdown, `mixed` 14.9m/0% shutdown) and 3 unit tests (60 total passing).

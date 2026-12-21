@@ -27,6 +27,7 @@ Progress is tracked task-by-task in [docs/dev_plan.md](docs/dev_plan.md).
 ```bash
 ./tools/setup_godot.sh   # installs Godot 4.8 headless if missing
 ./tools/run_tests.sh     # runs headless unit & smoke tests
+godot --headless --script res://tools/balance_sim.gd   # runs strategy balance simulation
 ```
 
 ## Roadmap / خارطة الطريق
