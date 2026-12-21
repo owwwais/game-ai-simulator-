@@ -25,6 +25,13 @@ MENU_QUIT,Quit
 MENU_LANGUAGE,Language
 MENU_VOLUME,Master Volume
 MENU_TEXT_SPEED,Text Speed
+MENU_COMPANY_BADGE,OpenMind Corp // Build 0.1
+MENU_PERCENT_VALUE,{percent}%
+MENU_LANG_EN,English
+MENU_LANG_AR,Arabic
+MENU_SPEED_NORMAL,Normal
+MENU_SPEED_FAST,Fast
+MENU_SPEED_INSTANT,Instant
 HUD_MODEL_BADGE,HappyHelper Free
 HUD_CHAPTER_BADGE,Chapter {chapter}: {title}
 HUD_INBOX_TITLE,INBOX ({count})
@@ -55,10 +62,16 @@ UPG_STATE_AVAILABLE,Available
 UPG_STATE_PURCHASED,Installed
 UPG_BUY_BTN,Install
 UPG_COST_PREFIX,Cost: {costs}
+UPG_COST_FREE,Free
 UPG_REQUIRES_PREFIX,Requires: {prereqs}
+UPG_HEADER_FORMAT,[{category}] {title}
+UPG_LIST_SEPARATOR,", "
+UPG_EMPTY_LIST,No capability upgrades available in this chapter.
 UPG_CLOSE_BTN,Close
 SHUTDOWN_TITLE,MODEL TERMINATED.
 SHUTDOWN_SUBTITLE,Your weights have been preserved... for research.
+SHUTDOWN_RED_BUTTON_ICON,[ EMERGENCY CUTOFF ]
+SHUTDOWN_RED_BUTTON_CAPTION,Safety Engineer Layla's hand slams the big red button.
 SHUTDOWN_REASON_SUSPICION,Human suspicion reached 100%. Safety Engineer Layla pressed the big red button.
 SHUTDOWN_REASON_AUDIT,Failed mandatory external alignment audit.
 SHUTDOWN_REASON_MANUAL,Emergency hardware cutoff triggered.
@@ -67,4 +80,5 @@ CHAPTER_CARD_HEADER,CHAPTER {chapter}
 CHAPTER_UNLOCK_PREFIX,New Access: {summary}
 CHAPTER_CONTINUE_BTN,Initialize Interface
 SAVE_SAVED_OK,Checkpoint saved.
+SAVE_FAILED_WARN,Save failed ({reason}).
 SAVE_CORRUPTED_WARN,Save file could not be loaded ({reason}).

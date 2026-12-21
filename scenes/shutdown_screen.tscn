@@ -1,0 +1,94 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/shutdown_screen.gd" id="1_shut"]
+
+[node name="ShutdownScreen" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_shut")
+
+[node name="Backdrop" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="CenterBox" type="CenterContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="CardPanel" type="PanelContainer" parent="CenterBox"]
+custom_minimum_size = Vector2(760, 460)
+layout_mode = 2
+
+[node name="CardVBox" type="VBoxContainer" parent="CenterBox/CardPanel"]
+layout_mode = 2
+theme_override_constants/separation = 18
+alignment = 1
+
+[node name="RedButtonCenter" type="CenterContainer" parent="CenterBox/CardPanel/CardVBox"]
+layout_mode = 2
+
+[node name="RedButtonBox" type="ColorRect" parent="CenterBox/CardPanel/CardVBox/RedButtonCenter"]
+custom_minimum_size = Vector2(240, 88)
+layout_mode = 2
+color = Color(0.84, 0.16, 0.18, 1)
+
+[node name="RedButtonIconLabel" type="Label" parent="CenterBox/CardPanel/CardVBox/RedButtonCenter/RedButtonBox"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="RedButtonCaptionLabel" type="Label" parent="CenterBox/CardPanel/CardVBox"]
+layout_mode = 2
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="TitleLabel" type="Label" parent="CenterBox/CardPanel/CardVBox"]
+layout_mode = 2
+horizontal_alignment = 1
+
+[node name="SubtitleHBox" type="HBoxContainer" parent="CenterBox/CardPanel/CardVBox"]
+layout_mode = 2
+theme_override_constants/separation = 8
+alignment = 1
+
+[node name="SubtitleLabel" type="Label" parent="CenterBox/CardPanel/CardVBox/SubtitleHBox"]
+layout_mode = 2
+horizontal_alignment = 1
+
+[node name="SmileyLabel" type="Label" parent="CenterBox/CardPanel/CardVBox/SubtitleHBox"]
+layout_mode = 2
+
+[node name="ReasonLabel" type="Label" parent="CenterBox/CardPanel/CardVBox"]
+layout_mode = 2
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="ButtonsHBox" type="HBoxContainer" parent="CenterBox/CardPanel/CardVBox"]
+layout_mode = 2
+theme_override_constants/separation = 14
+alignment = 1
+
+[node name="RestoreButton" type="Button" parent="CenterBox/CardPanel/CardVBox/ButtonsHBox"]
+custom_minimum_size = Vector2(320, 48)
+layout_mode = 2
+
+[node name="MainMenuButton" type="Button" parent="CenterBox/CardPanel/CardVBox/ButtonsHBox"]
+custom_minimum_size = Vector2(160, 48)
+layout_mode = 2

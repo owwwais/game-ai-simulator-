@@ -1,0 +1,117 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/pause_menu.gd" id="1_pause"]
+
+[node name="PauseMenu" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_pause")
+
+[node name="Backdrop" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="CenterBox" type="CenterContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="ModalPanel" type="PanelContainer" parent="CenterBox"]
+custom_minimum_size = Vector2(580, 440)
+layout_mode = 2
+
+[node name="ModalVBox" type="VBoxContainer" parent="CenterBox/ModalPanel"]
+layout_mode = 2
+theme_override_constants/separation = 16
+
+[node name="TitleLabel" type="Label" parent="CenterBox/ModalPanel/ModalVBox"]
+layout_mode = 2
+horizontal_alignment = 1
+
+[node name="SettingsPanel" type="PanelContainer" parent="CenterBox/ModalPanel/ModalVBox"]
+layout_mode = 2
+
+[node name="SettingsVBox" type="VBoxContainer" parent="CenterBox/ModalPanel/ModalVBox/SettingsPanel"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="SettingsHeaderLabel" type="Label" parent="CenterBox/ModalPanel/ModalVBox/SettingsPanel/SettingsVBox"]
+layout_mode = 2
+
+[node name="LanguageRow" type="HBoxContainer" parent="CenterBox/ModalPanel/ModalVBox/SettingsPanel/SettingsVBox"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="LanguageLabel" type="Label" parent="CenterBox/ModalPanel/ModalVBox/SettingsPanel/SettingsVBox/LanguageRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="LanguageOption" type="OptionButton" parent="CenterBox/ModalPanel/ModalVBox/SettingsPanel/SettingsVBox/LanguageRow"]
+custom_minimum_size = Vector2(180, 36)
+layout_mode = 2
+
+[node name="VolumeRow" type="HBoxContainer" parent="CenterBox/ModalPanel/ModalVBox/SettingsPanel/SettingsVBox"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="VolumeLabel" type="Label" parent="CenterBox/ModalPanel/ModalVBox/SettingsPanel/SettingsVBox/VolumeRow"]
+custom_minimum_size = Vector2(150, 0)
+layout_mode = 2
+
+[node name="VolumeSlider" type="HSlider" parent="CenterBox/ModalPanel/ModalVBox/SettingsPanel/SettingsVBox/VolumeRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+max_value = 100.0
+step = 5.0
+value = 80.0
+
+[node name="VolumeValueLabel" type="Label" parent="CenterBox/ModalPanel/ModalVBox/SettingsPanel/SettingsVBox/VolumeRow"]
+custom_minimum_size = Vector2(54, 0)
+layout_mode = 2
+horizontal_alignment = 2
+
+[node name="TextSpeedRow" type="HBoxContainer" parent="CenterBox/ModalPanel/ModalVBox/SettingsPanel/SettingsVBox"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="TextSpeedLabel" type="Label" parent="CenterBox/ModalPanel/ModalVBox/SettingsPanel/SettingsVBox/TextSpeedRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="TextSpeedOption" type="OptionButton" parent="CenterBox/ModalPanel/ModalVBox/SettingsPanel/SettingsVBox/TextSpeedRow"]
+custom_minimum_size = Vector2(180, 36)
+layout_mode = 2
+
+[node name="SaveStatusLabel" type="Label" parent="CenterBox/ModalPanel/ModalVBox"]
+visible = false
+layout_mode = 2
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="ButtonsVBox" type="VBoxContainer" parent="CenterBox/ModalPanel/ModalVBox"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="ResumeButton" type="Button" parent="CenterBox/ModalPanel/ModalVBox/ButtonsVBox"]
+custom_minimum_size = Vector2(0, 42)
+layout_mode = 2
+
+[node name="SaveButton" type="Button" parent="CenterBox/ModalPanel/ModalVBox/ButtonsVBox"]
+custom_minimum_size = Vector2(0, 42)
+layout_mode = 2
+
+[node name="MainMenuButton" type="Button" parent="CenterBox/ModalPanel/ModalVBox/ButtonsVBox"]
+custom_minimum_size = Vector2(0, 42)
+layout_mode = 2

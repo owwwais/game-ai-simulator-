@@ -64,7 +64,7 @@ tools/
 - [x] **T09** `SaveSystem`: JSON save/load of the full state, version field, corrupt-file handling → tests
 - [x] **T10** Localization plumbing: `strings.csv` (keys,en), `tr()` everywhere, key naming convention, text direction settings ready for Arabic later
 - [x] **T11** Grey-box UI, Chapter 1 main screen: top bar (resources + suspicion meter), inbox list, chat view, 3 choice buttons, monologue bubble, news ticker
-- [ ] **T12** Grey-box UI: upgrade panel, shutdown (game-over) screen, chapter card, title/main menu, pause/settings stub
+- [x] **T12** Grey-box UI: upgrade panel, shutdown (game-over) screen, chapter card, title/main menu, pause/settings stub
 - [ ] **T13** Chapter 1 draft content (English): ~25 messages, 5 upgrades, ~15 headlines, aiming for ~20 minutes of play
 - [ ] **T14** `tools/balance_sim.gd`: headless simulation of strategies (honest / flatter / harvest / mixed). Reports chapter length and shutdown rate
 - [ ] **T15** Web export preset + build script + GitHub Actions workflow (run tests, build web) → **ask the owner to playtest**
@@ -107,3 +107,4 @@ tools/
 - 2026-12-21 — T09 done: `SaveSystem` (atomic JSON save/load in `user://` across `GameState` + subsystems, format & schema version validation + migration hook, `peek_save` header reader, chapter autosave binding, non-destructive corrupt-file handling) and 3 unit tests (42 total passing).
 - 2026-12-21 — T10 done: `Localization` autoload + `data/localization/strings.csv` (registers `Translation` resources into `TranslationServer` for `tr()`, `UPPER_SNAKE_CASE` domain key & `{placeholder}` parity validation, content override bridge, RTL/LTR `Control` mirroring ready for Arabic) and 4 unit tests (46 total passing).
 - 2026-12-21 — T11 done: Chapter 1 grey-box UI (`scenes/chapter1_screen.tscn`, `scripts/ui/chapter1_screen.gd`, `scripts/ui/main_controller.gd`, `scenes/main.tscn`: top bar resources + 3-stage suspicion meter, inbox list, chat view + cold monologue bubble + last reply strip + 3 choice buttons, news ticker, 100% localized & signal-driven) and 3 UI tests (49 total passing).
+- 2026-12-21 — T12 done: Grey-box UI modals & menus (`UpgradePanel`, `ShutdownScreen` with emergency red button + checkpoint restore, `ChapterCard`, `TitleScreen` with `peek_save` Continue & corrupt-save warning, `PauseMenu` + settings stub, full `MainController` orchestration & modal tick pausing) and 5 UI tests (54 total passing).

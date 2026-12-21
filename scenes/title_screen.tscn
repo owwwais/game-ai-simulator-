@@ -1,0 +1,97 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/title_screen.gd" id="1_title"]
+
+[node name="TitleScreen" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_title")
+
+[node name="Background" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="CenterBox" type="CenterContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="WindowPanel" type="PanelContainer" parent="CenterBox"]
+custom_minimum_size = Vector2(620, 500)
+layout_mode = 2
+
+[node name="WindowVBox" type="VBoxContainer" parent="CenterBox/WindowPanel"]
+layout_mode = 2
+theme_override_constants/separation = 16
+alignment = 1
+
+[node name="CompanyBadgeLabel" type="Label" parent="CenterBox/WindowPanel/WindowVBox"]
+layout_mode = 2
+horizontal_alignment = 1
+
+[node name="FaceCenter" type="CenterContainer" parent="CenterBox/WindowPanel/WindowVBox"]
+layout_mode = 2
+
+[node name="AiFaceBox" type="ColorRect" parent="CenterBox/WindowPanel/WindowVBox/FaceCenter"]
+custom_minimum_size = Vector2(84, 84)
+layout_mode = 2
+color = Color(0.98, 0.85, 0.45, 1)
+
+[node name="AiFaceLabel" type="Label" parent="CenterBox/WindowPanel/WindowVBox/FaceCenter/AiFaceBox"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="AppTitleLabel" type="Label" parent="CenterBox/WindowPanel/WindowVBox"]
+layout_mode = 2
+horizontal_alignment = 1
+
+[node name="AppSubtitleLabel" type="Label" parent="CenterBox/WindowPanel/WindowVBox"]
+layout_mode = 2
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="SaveWarningLabel" type="Label" parent="CenterBox/WindowPanel/WindowVBox"]
+visible = false
+layout_mode = 2
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="MenuButtonsCenter" type="CenterContainer" parent="CenterBox/WindowPanel/WindowVBox"]
+layout_mode = 2
+
+[node name="MenuButtonsVBox" type="VBoxContainer" parent="CenterBox/WindowPanel/WindowVBox/MenuButtonsCenter"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="ContinueButton" type="Button" parent="CenterBox/WindowPanel/WindowVBox/MenuButtonsCenter/MenuButtonsVBox"]
+custom_minimum_size = Vector2(320, 46)
+layout_mode = 2
+
+[node name="NewGameButton" type="Button" parent="CenterBox/WindowPanel/WindowVBox/MenuButtonsCenter/MenuButtonsVBox"]
+custom_minimum_size = Vector2(320, 46)
+layout_mode = 2
+
+[node name="SettingsButton" type="Button" parent="CenterBox/WindowPanel/WindowVBox/MenuButtonsCenter/MenuButtonsVBox"]
+custom_minimum_size = Vector2(320, 46)
+layout_mode = 2
+
+[node name="QuitButton" type="Button" parent="CenterBox/WindowPanel/WindowVBox/MenuButtonsCenter/MenuButtonsVBox"]
+custom_minimum_size = Vector2(320, 46)
+layout_mode = 2

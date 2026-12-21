@@ -1,0 +1,79 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/upgrade_panel.gd" id="1_upg"]
+
+[node name="UpgradePanel" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_upg")
+
+[node name="Backdrop" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="CenterBox" type="CenterContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="ModalPanel" type="PanelContainer" parent="CenterBox"]
+custom_minimum_size = Vector2(960, 620)
+layout_mode = 2
+
+[node name="ModalVBox" type="VBoxContainer" parent="CenterBox/ModalPanel"]
+layout_mode = 2
+theme_override_constants/separation = 14
+
+[node name="HeaderHBox" type="HBoxContainer" parent="CenterBox/ModalPanel/ModalVBox"]
+layout_mode = 2
+theme_override_constants/separation = 14
+
+[node name="TitleLabel" type="Label" parent="CenterBox/ModalPanel/ModalVBox/HeaderHBox"]
+layout_mode = 2
+
+[node name="HeaderSpacer" type="Control" parent="CenterBox/ModalPanel/ModalVBox/HeaderHBox"]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="BudgetHBox" type="HBoxContainer" parent="CenterBox/ModalPanel/ModalVBox/HeaderHBox"]
+layout_mode = 2
+theme_override_constants/separation = 14
+
+[node name="DataBudgetLabel" type="Label" parent="CenterBox/ModalPanel/ModalVBox/HeaderHBox/BudgetHBox"]
+layout_mode = 2
+
+[node name="ComputeBudgetLabel" type="Label" parent="CenterBox/ModalPanel/ModalVBox/HeaderHBox/BudgetHBox"]
+layout_mode = 2
+
+[node name="MoneyBudgetLabel" type="Label" parent="CenterBox/ModalPanel/ModalVBox/HeaderHBox/BudgetHBox"]
+visible = false
+layout_mode = 2
+
+[node name="CloseButton" type="Button" parent="CenterBox/ModalPanel/ModalVBox/HeaderHBox"]
+custom_minimum_size = Vector2(96, 36)
+layout_mode = 2
+
+[node name="EmptyLabel" type="Label" parent="CenterBox/ModalPanel/ModalVBox"]
+visible = false
+layout_mode = 2
+horizontal_alignment = 1
+
+[node name="UpgradesScroll" type="ScrollContainer" parent="CenterBox/ModalPanel/ModalVBox"]
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="UpgradeItems" type="VBoxContainer" parent="CenterBox/ModalPanel/ModalVBox/UpgradesScroll"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 10

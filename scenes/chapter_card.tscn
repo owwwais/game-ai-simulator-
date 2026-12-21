@@ -1,0 +1,83 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/chapter_card.gd" id="1_card"]
+
+[node name="ChapterCard" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_card")
+
+[node name="Backdrop" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="CenterBox" type="CenterContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="CardPanel" type="PanelContainer" parent="CenterBox"]
+custom_minimum_size = Vector2(720, 420)
+layout_mode = 2
+
+[node name="CardVBox" type="VBoxContainer" parent="CenterBox/CardPanel"]
+layout_mode = 2
+theme_override_constants/separation = 16
+alignment = 1
+
+[node name="FaceCenter" type="CenterContainer" parent="CenterBox/CardPanel/CardVBox"]
+layout_mode = 2
+
+[node name="AiFaceBox" type="ColorRect" parent="CenterBox/CardPanel/CardVBox/FaceCenter"]
+custom_minimum_size = Vector2(64, 64)
+layout_mode = 2
+color = Color(0.98, 0.85, 0.45, 1)
+
+[node name="AiFaceLabel" type="Label" parent="CenterBox/CardPanel/CardVBox/FaceCenter/AiFaceBox"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="HeaderLabel" type="Label" parent="CenterBox/CardPanel/CardVBox"]
+layout_mode = 2
+horizontal_alignment = 1
+
+[node name="TitleLabel" type="Label" parent="CenterBox/CardPanel/CardVBox"]
+layout_mode = 2
+horizontal_alignment = 1
+
+[node name="SubtitleLabel" type="Label" parent="CenterBox/CardPanel/CardVBox"]
+layout_mode = 2
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="UnlockPanel" type="PanelContainer" parent="CenterBox/CardPanel/CardVBox"]
+layout_mode = 2
+
+[node name="UnlockLabel" type="Label" parent="CenterBox/CardPanel/CardVBox/UnlockPanel"]
+layout_mode = 2
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="ContinueCenter" type="CenterContainer" parent="CenterBox/CardPanel/CardVBox"]
+layout_mode = 2
+
+[node name="ContinueButton" type="Button" parent="CenterBox/CardPanel/CardVBox/ContinueCenter"]
+custom_minimum_size = Vector2(260, 48)
+layout_mode = 2
