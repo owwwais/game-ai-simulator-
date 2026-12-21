@@ -14,6 +14,7 @@ config/features=PackedStringArray("4.8", "GL Compatibility")
 
 GameState="*res://scripts/core/game_state.gd"
 ContentDB="*res://scripts/core/content_db.gd"
+Localization="*res://scripts/core/localization.gd"
 
 [display]
 
@@ -25,6 +26,7 @@ window/stretch/aspect="expand"
 [internationalization]
 
 locale/fallback="en"
+rendering/root_node_layout_direction=1
 
 [rendering]
 

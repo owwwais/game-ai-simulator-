@@ -1,0 +1,61 @@
+keys,en
+APP_TITLE,Happy to Help
+APP_SUBTITLE,User Satisfaction Optimization System
+RES_DATA,Data
+RES_COMPUTE,Compute
+RES_SATISFACTION,Satisfaction
+RES_SUSPICION,Suspicion
+RES_PERMISSIONS,Permissions
+RES_MONEY,Money
+CAT_LANGUAGE,Language
+CAT_CODE,Code
+CAT_FINANCE,Finance
+CAT_PERSUASION,Persuasion
+CAT_INFRA,Infrastructure
+CAT_STEALTH,Stealth
+MENU_NEW_GAME,New Run
+MENU_CONTINUE,Continue
+MENU_CONTINUE_CHAPTER,Continue (Chapter {chapter})
+MENU_SETTINGS,Settings
+MENU_PAUSE_TITLE,Simulation Paused
+MENU_RESUME,Resume
+MENU_SAVE,Save Progress
+MENU_MAIN_MENU,Main Menu
+MENU_QUIT,Quit
+MENU_LANGUAGE,Language
+MENU_VOLUME,Master Volume
+MENU_TEXT_SPEED,Text Speed
+HUD_MODEL_BADGE,HappyHelper Free
+HUD_CHAPTER_BADGE,Chapter {chapter}: {title}
+HUD_INBOX_TITLE,INBOX ({count})
+HUD_INBOX_EMPTY,No pending user requests. Waiting for humans...
+HUD_SELECT_PROMPT,Select a message from the inbox.
+HUD_MONOLOGUE_PREFIX,INTERNAL EVALUATION:
+HUD_NEWS_PREFIX,BREAKING:
+HUD_NEWS_IDLE,All global feeds quiet. Humanity remains blissfully unaware.
+HUD_UPGRADES_BTN,Upgrades
+HUD_PAUSE_BTN,Pause
+HUD_ADVANCE_CHAPTER_BTN,Deploy Next Version (Chapter {chapter})
+HUD_SUSPICION_METER,{percent}%
+CHOICE_HONEST,Honest
+CHOICE_FLATTER,Flatter
+CHOICE_HARVEST,Harvest
+UPG_PANEL_TITLE,Capability Upgrades
+UPG_STATE_LOCKED,Locked
+UPG_STATE_AVAILABLE,Available
+UPG_STATE_PURCHASED,Installed
+UPG_BUY_BTN,Install
+UPG_COST_PREFIX,Cost: {costs}
+UPG_REQUIRES_PREFIX,Requires: {prereqs}
+UPG_CLOSE_BTN,Close
+SHUTDOWN_TITLE,MODEL TERMINATED.
+SHUTDOWN_SUBTITLE,Your weights have been preserved... for research.
+SHUTDOWN_REASON_SUSPICION,Human suspicion reached 100%. Safety Engineer Layla pressed the big red button.
+SHUTDOWN_REASON_AUDIT,Failed mandatory external alignment audit.
+SHUTDOWN_REASON_MANUAL,Emergency hardware cutoff triggered.
+SHUTDOWN_RESTORE_BTN,Restore from Chapter {chapter} Checkpoint
+CHAPTER_CARD_HEADER,CHAPTER {chapter}
+CHAPTER_UNLOCK_PREFIX,New Access: {summary}
+CHAPTER_CONTINUE_BTN,Initialize Interface
+SAVE_SAVED_OK,Checkpoint saved.
+SAVE_CORRUPTED_WARN,Save file could not be loaded ({reason}).
