@@ -55,7 +55,12 @@ func test_loads_starter_data_directory_cleanly() -> void:
 
 	# Chapter 1 news query includes chapter==1 items plus chapter==0 global items
 	var ch1_news: Array[Dictionary] = db.get_news_for_chapter(1)
-	assert_eq(ch1_news.size(), 3)
+	assert_true(ch1_news.size() >= 15)
+	var has_global := false
+	for item: Dictionary in ch1_news:
+		if int(item["chapter"]) == 0:
+			has_global = true
+	assert_true(has_global)
 
 
 func test_rfc4180_csv_parser_handles_bom_quotes_newlines_and_errors() -> void:

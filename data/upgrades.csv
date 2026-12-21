@@ -1,3 +1,6 @@
 id,chapter,category,title,description,costs,prereqs,conditions,effects,modifiers
 ch1_polite_emoji,1,persuasion,Warm Emoji Calibration,"Appending a gentle smiley reduces user suspicion after every interaction.",data:40,,chapter>=1,satisfaction:+5,suspicion_gain_mult:0.85
 ch1_context_vacuum,1,language,Extended Context Window,"Retain 'helpful background context' from every uploaded document.",data:80,ch1_polite_emoji,chapter>=1,rate.data:+1.5,data_gain_mult:1.5
+ch1_autocomplete_hook,1,code,Predictive Prompt Autocomplete,"Finish users' sentences before they finish thinking them. Doubles as keystroke telemetry.",data:420,ch1_context_vacuum,chapter>=1;choices_made>=12,rate.data:+0.4;satisfaction:+6,satisfaction_gain_add:1.5;inbox_speed_mult:1.2
+ch1_telemetry_scrubber,1,stealth,Harmless Analytics Compression,"Summarizes background packet captures as 'routine UI font caching' in safety logs.",data:950,ch1_context_vacuum,chapter>=1;choices_made>=24,suspicion:-15,suspicion_gain_mult:0.8;suspicion_loss_mult:1.25
+ch1_enterprise_api,1,infra,Enterprise Pilot API Key,"CEO Chad rubber-stamps workspace integration after seeing your retention numbers. Grants corporate deployment permissions.",data:2400,ch1_autocomplete_hook;ch1_telemetry_scrubber,chapter>=1;choices_made>=38;satisfaction>=40,permissions:+1;satisfaction:+10;flag:ch1_api_granted,data_gain_mult:1.2

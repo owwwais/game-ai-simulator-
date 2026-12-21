@@ -66,7 +66,7 @@ func test_upgrade_panel_states_prereqs_purchase_and_rtl() -> void:
 	var data_budget_lbl := panel.get_node("CenterBox/ModalPanel/ModalVBox/HeaderHBox/BudgetHBox/DataBudgetLabel") as Label
 	assert_eq(title_lbl.text, "Capability Upgrades")
 	assert_eq(data_budget_lbl.text, "Data: 0")
-	assert_eq(int(panel.call("get_upgrade_card_count")), 2)
+	assert_eq(int(panel.call("get_upgrade_card_count")), 5)
 
 	# With 0 data: ch1_polite_emoji is available (unaffordable), ch1_context_vacuum is locked by prereq
 	assert_eq(str(panel.call("get_upgrade_state", "ch1_polite_emoji")), "available")
