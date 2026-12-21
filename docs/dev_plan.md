@@ -61,7 +61,7 @@ tools/
 - [x] **T06** `UpgradeSystem`: costs, prerequisites, one-time effects + persistent modifiers (e.g. data gain ×1.5) → tests
 - [x] **T07** `NewsSystem`: headlines triggered by flags/thresholds/time, ticker queue, no repeats → tests
 - [x] **T08** `ChapterSystem`: permission gates, chapter-complete detection, checkpoint snapshot and restore after shutdown → tests
-- [ ] **T09** `SaveSystem`: JSON save/load of the full state, version field, corrupt-file handling → tests
+- [x] **T09** `SaveSystem`: JSON save/load of the full state, version field, corrupt-file handling → tests
 - [ ] **T10** Localization plumbing: `strings.csv` (keys,en), `tr()` everywhere, key naming convention, text direction settings ready for Arabic later
 - [ ] **T11** Grey-box UI, Chapter 1 main screen: top bar (resources + suspicion meter), inbox list, chat view, 3 choice buttons, monologue bubble, news ticker
 - [ ] **T12** Grey-box UI: upgrade panel, shutdown (game-over) screen, chapter card, title/main menu, pause/settings stub
@@ -104,3 +104,4 @@ tools/
 - 2026-12-21 — T06 done: `UpgradeSystem` (costs, prerequisites, chapter/condition gates, node status queries, one-time effects, multiplicative/additive stacked modifiers, live `InboxSystem` binding, snapshot roundtrip) and 4 unit tests (31 total passing).
 - 2026-12-21 — T07 done: `NewsSystem` (reactive flag/resource/chapter triggers + timed triggers, priority-sorted ticker queue, display timer rotation, strict once-only deduplication, repeatable ambient cooldowns, snapshot roundtrip) and 4 unit tests (35 total passing).
 - 2026-12-21 — T08 done: `ChapterSystem` + `data/chapters.csv` (non-destructive permission gates, reactive chapter-complete detection, entry effects, composite checkpoint snapshot & restore after shutdown preserving `shutdown_count`/`peak_suspicion`, Chapter 5 run completion) and 4 unit tests (39 total passing).
+- 2026-12-21 — T09 done: `SaveSystem` (atomic JSON save/load in `user://` across `GameState` + subsystems, format & schema version validation + migration hook, `peek_save` header reader, chapter autosave binding, non-destructive corrupt-file handling) and 3 unit tests (42 total passing).
