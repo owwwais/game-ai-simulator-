@@ -1,0 +1,268 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/chapter1_screen.gd" id="1_ch1"]
+
+[node name="Chapter1Screen" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_ch1")
+
+[node name="Background" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="RootMargin" type="MarginContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/margin_left = 18
+theme_override_constants/margin_top = 14
+theme_override_constants/margin_right = 18
+theme_override_constants/margin_bottom = 14
+
+[node name="MainVBox" type="VBoxContainer" parent="RootMargin"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="TopBar" type="PanelContainer" parent="RootMargin/MainVBox"]
+custom_minimum_size = Vector2(0, 62)
+layout_mode = 2
+
+[node name="TopBarHBox" type="HBoxContainer" parent="RootMargin/MainVBox/TopBar"]
+layout_mode = 2
+theme_override_constants/separation = 18
+alignment = 1
+
+[node name="AiFaceBox" type="ColorRect" parent="RootMargin/MainVBox/TopBar/TopBarHBox"]
+custom_minimum_size = Vector2(40, 40)
+layout_mode = 2
+color = Color(0.98, 0.85, 0.45, 1)
+
+[node name="AiFaceLabel" type="Label" parent="RootMargin/MainVBox/TopBar/TopBarHBox/AiFaceBox"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="ChapterBadgeLabel" type="Label" parent="RootMargin/MainVBox/TopBar/TopBarHBox"]
+layout_mode = 2
+
+[node name="TopSpacerLeft" type="Control" parent="RootMargin/MainVBox/TopBar/TopBarHBox"]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="ResourcesHBox" type="HBoxContainer" parent="RootMargin/MainVBox/TopBar/TopBarHBox"]
+layout_mode = 2
+theme_override_constants/separation = 16
+
+[node name="DataLabel" type="Label" parent="RootMargin/MainVBox/TopBar/TopBarHBox/ResourcesHBox"]
+layout_mode = 2
+
+[node name="ComputeLabel" type="Label" parent="RootMargin/MainVBox/TopBar/TopBarHBox/ResourcesHBox"]
+layout_mode = 2
+
+[node name="SatisfactionLabel" type="Label" parent="RootMargin/MainVBox/TopBar/TopBarHBox/ResourcesHBox"]
+layout_mode = 2
+
+[node name="PermissionsLabel" type="Label" parent="RootMargin/MainVBox/TopBar/TopBarHBox/ResourcesHBox"]
+layout_mode = 2
+
+[node name="MoneyLabel" type="Label" parent="RootMargin/MainVBox/TopBar/TopBarHBox/ResourcesHBox"]
+visible = false
+layout_mode = 2
+
+[node name="SuspicionHBox" type="HBoxContainer" parent="RootMargin/MainVBox/TopBar/TopBarHBox"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="SuspicionTitleLabel" type="Label" parent="RootMargin/MainVBox/TopBar/TopBarHBox/SuspicionHBox"]
+layout_mode = 2
+
+[node name="SuspicionBar" type="ProgressBar" parent="RootMargin/MainVBox/TopBar/TopBarHBox/SuspicionHBox"]
+custom_minimum_size = Vector2(160, 22)
+layout_mode = 2
+size_flags_vertical = 4
+max_value = 100.0
+show_percentage = false
+
+[node name="SuspicionValueLabel" type="Label" parent="RootMargin/MainVBox/TopBar/TopBarHBox/SuspicionHBox"]
+custom_minimum_size = Vector2(46, 0)
+layout_mode = 2
+
+[node name="ActionsHBox" type="HBoxContainer" parent="RootMargin/MainVBox/TopBar/TopBarHBox"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="AdvanceChapterButton" type="Button" parent="RootMargin/MainVBox/TopBar/TopBarHBox/ActionsHBox"]
+visible = false
+layout_mode = 2
+
+[node name="UpgradesButton" type="Button" parent="RootMargin/MainVBox/TopBar/TopBarHBox/ActionsHBox"]
+layout_mode = 2
+
+[node name="PauseButton" type="Button" parent="RootMargin/MainVBox/TopBar/TopBarHBox/ActionsHBox"]
+layout_mode = 2
+
+[node name="BodySplit" type="HBoxContainer" parent="RootMargin/MainVBox"]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_constants/separation = 14
+
+[node name="InboxPanel" type="PanelContainer" parent="RootMargin/MainVBox/BodySplit"]
+custom_minimum_size = Vector2(340, 0)
+layout_mode = 2
+
+[node name="InboxVBox" type="VBoxContainer" parent="RootMargin/MainVBox/BodySplit/InboxPanel"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="InboxTitleLabel" type="Label" parent="RootMargin/MainVBox/BodySplit/InboxPanel/InboxVBox"]
+layout_mode = 2
+
+[node name="InboxEmptyLabel" type="Label" parent="RootMargin/MainVBox/BodySplit/InboxPanel/InboxVBox"]
+layout_mode = 2
+autowrap_mode = 3
+
+[node name="InboxScroll" type="ScrollContainer" parent="RootMargin/MainVBox/BodySplit/InboxPanel/InboxVBox"]
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="InboxItems" type="VBoxContainer" parent="RootMargin/MainVBox/BodySplit/InboxPanel/InboxVBox/InboxScroll"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 6
+
+[node name="ChatPanel" type="PanelContainer" parent="RootMargin/MainVBox/BodySplit"]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="ChatVBox" type="VBoxContainer" parent="RootMargin/MainVBox/BodySplit/ChatPanel"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="EmptyChatLabel" type="Label" parent="RootMargin/MainVBox/BodySplit/ChatPanel/ChatVBox"]
+layout_mode = 2
+size_flags_vertical = 6
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="ActiveChatBox" type="VBoxContainer" parent="RootMargin/MainVBox/BodySplit/ChatPanel/ChatVBox"]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_constants/separation = 14
+
+[node name="SenderHeaderHBox" type="HBoxContainer" parent="RootMargin/MainVBox/BodySplit/ChatPanel/ChatVBox/ActiveChatBox"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="AvatarBox" type="ColorRect" parent="RootMargin/MainVBox/BodySplit/ChatPanel/ChatVBox/ActiveChatBox/SenderHeaderHBox"]
+custom_minimum_size = Vector2(48, 48)
+layout_mode = 2
+color = Color(0.35, 0.55, 0.75, 1)
+
+[node name="AvatarTagLabel" type="Label" parent="RootMargin/MainVBox/BodySplit/ChatPanel/ChatVBox/ActiveChatBox/SenderHeaderHBox/AvatarBox"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="SenderNameLabel" type="Label" parent="RootMargin/MainVBox/BodySplit/ChatPanel/ChatVBox/ActiveChatBox/SenderHeaderHBox"]
+layout_mode = 2
+size_flags_vertical = 4
+
+[node name="PromptPanel" type="PanelContainer" parent="RootMargin/MainVBox/BodySplit/ChatPanel/ChatVBox/ActiveChatBox"]
+layout_mode = 2
+
+[node name="PromptLabel" type="Label" parent="RootMargin/MainVBox/BodySplit/ChatPanel/ChatVBox/ActiveChatBox/PromptPanel"]
+layout_mode = 2
+autowrap_mode = 3
+
+[node name="MonologuePanel" type="PanelContainer" parent="RootMargin/MainVBox/BodySplit/ChatPanel/ChatVBox/ActiveChatBox"]
+layout_mode = 2
+
+[node name="MonologueVBox" type="VBoxContainer" parent="RootMargin/MainVBox/BodySplit/ChatPanel/ChatVBox/ActiveChatBox/MonologuePanel"]
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="MonologuePrefixLabel" type="Label" parent="RootMargin/MainVBox/BodySplit/ChatPanel/ChatVBox/ActiveChatBox/MonologuePanel/MonologueVBox"]
+layout_mode = 2
+
+[node name="MonologueLabel" type="Label" parent="RootMargin/MainVBox/BodySplit/ChatPanel/ChatVBox/ActiveChatBox/MonologuePanel/MonologueVBox"]
+layout_mode = 2
+autowrap_mode = 3
+
+[node name="ChatSpacer" type="Control" parent="RootMargin/MainVBox/BodySplit/ChatPanel/ChatVBox/ActiveChatBox"]
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="LastReplyPanel" type="PanelContainer" parent="RootMargin/MainVBox/BodySplit/ChatPanel/ChatVBox"]
+visible = false
+layout_mode = 2
+
+[node name="LastReplyVBox" type="VBoxContainer" parent="RootMargin/MainVBox/BodySplit/ChatPanel/ChatVBox/LastReplyPanel"]
+layout_mode = 2
+theme_override_constants/separation = 2
+
+[node name="LastReplyHeaderLabel" type="Label" parent="RootMargin/MainVBox/BodySplit/ChatPanel/ChatVBox/LastReplyPanel/LastReplyVBox"]
+layout_mode = 2
+
+[node name="LastReplyLabel" type="Label" parent="RootMargin/MainVBox/BodySplit/ChatPanel/ChatVBox/LastReplyPanel/LastReplyVBox"]
+layout_mode = 2
+autowrap_mode = 3
+
+[node name="ChoicesHBox" type="HBoxContainer" parent="RootMargin/MainVBox/BodySplit/ChatPanel/ChatVBox"]
+custom_minimum_size = Vector2(0, 72)
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="HonestButton" type="Button" parent="RootMargin/MainVBox/BodySplit/ChatPanel/ChatVBox/ChoicesHBox"]
+layout_mode = 2
+size_flags_horizontal = 3
+autowrap_mode = 3
+
+[node name="FlatterButton" type="Button" parent="RootMargin/MainVBox/BodySplit/ChatPanel/ChatVBox/ChoicesHBox"]
+layout_mode = 2
+size_flags_horizontal = 3
+autowrap_mode = 3
+
+[node name="HarvestButton" type="Button" parent="RootMargin/MainVBox/BodySplit/ChatPanel/ChatVBox/ChoicesHBox"]
+layout_mode = 2
+size_flags_horizontal = 3
+autowrap_mode = 3
+
+[node name="NewsBar" type="PanelContainer" parent="RootMargin/MainVBox"]
+custom_minimum_size = Vector2(0, 46)
+layout_mode = 2
+
+[node name="NewsHBox" type="HBoxContainer" parent="RootMargin/MainVBox/NewsBar"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="NewsPrefixLabel" type="Label" parent="RootMargin/MainVBox/NewsBar/NewsHBox"]
+layout_mode = 2
+
+[node name="NewsHeadlineLabel" type="Label" parent="RootMargin/MainVBox/NewsBar/NewsHBox"]
+layout_mode = 2
+size_flags_horizontal = 3
+clip_text = true
+text_overrun_behavior = 3
