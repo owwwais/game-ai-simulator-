@@ -58,7 +58,7 @@ tools/
 - [x] **T03** `Effects` + `Conditions` mini-languages (parse, validate, apply/eval, clear errors) → tests
 - [x] **T04** `ContentDB`: CSV loader for messages/upgrades/news + schema validation (unknown effect keys, missing ids, broken references) → tests
 - [x] **T05** `InboxSystem`: queue, condition-based spawning, 3 choices → effects, follow-up messages, recurring characters, monologue lines → tests
-- [ ] **T06** `UpgradeSystem`: costs, prerequisites, one-time effects + persistent modifiers (e.g. data gain ×1.5) → tests
+- [x] **T06** `UpgradeSystem`: costs, prerequisites, one-time effects + persistent modifiers (e.g. data gain ×1.5) → tests
 - [ ] **T07** `NewsSystem`: headlines triggered by flags/thresholds/time, ticker queue, no repeats → tests
 - [ ] **T08** `ChapterSystem`: permission gates, chapter-complete detection, checkpoint snapshot and restore after shutdown → tests
 - [ ] **T09** `SaveSystem`: JSON save/load of the full state, version field, corrupt-file handling → tests
@@ -101,3 +101,4 @@ tools/
 - 2026-12-20 — T03 done: `Effects` and `Conditions` mini-languages (parsing, validation with clear errors, atomic apply with modifier hooks, AND/OR condition evaluation, reference extraction) and 7 unit tests (16 total passing).
 - 2026-12-20 — T04 done: `ContentDB` RFC-4180 CSV parser, schema & cross-reference validator (followups, prereqs, cycles, effects, conditions, costs, modifiers), starter `data/*.csv`, and 6 unit tests (22 total passing).
 - 2026-12-20 — T05 done: `InboxSystem` (queue, condition/priority/weighted spawning, 3 choices → effects + modifier hooks, delayed follow-ups, recurring character memory vs procedural users, monologue signals, snapshot roundtrip) and 5 unit tests (27 total passing).
+- 2026-12-21 — T06 done: `UpgradeSystem` (costs, prerequisites, chapter/condition gates, node status queries, one-time effects, multiplicative/additive stacked modifiers, live `InboxSystem` binding, snapshot roundtrip) and 4 unit tests (31 total passing).
