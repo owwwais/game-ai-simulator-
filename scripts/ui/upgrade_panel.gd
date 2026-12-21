@@ -9,6 +9,7 @@ extends Control
 signal close_requested
 
 const LocalizationScript := preload("res://scripts/core/localization.gd")
+const ChapterThemesScript := preload("res://scripts/ui/chapter_themes.gd")
 
 const CATEGORY_KEY_MAP: Dictionary = {
 	"language": "CAT_LANGUAGE",
@@ -47,6 +48,17 @@ var upgrade_system: Node = null
 
 var _nodes_cached: bool = false
 var _styles_applied: bool = false
+var _applied_theme_chapter: int = 1
+
+var _card_available_col: Color = COLOR_CARD_AVAILABLE
+var _card_purchased_col: Color = COLOR_CARD_PURCHASED
+var _card_locked_col: Color = COLOR_CARD_LOCKED
+var _card_border_col: Color = Color(0.82, 0.85, 0.88, 1.0)
+var _card_text_primary: Color = COLOR_TEXT_DARK
+var _card_text_muted: Color = COLOR_TEXT_MUTED
+var _card_accent_col: Color = COLOR_STATE_AVAILABLE
+var _card_radius: int = 8
+var _card_border_w: int = 1
 
 var _backdrop: ColorRect
 var _modal_panel: PanelContainer
@@ -91,6 +103,37 @@ func bind_systems(
 	_connect_all()
 	_apply_current_direction()
 	refresh_all()
+
+
+func get_applied_theme_chapter() -> int:
+	return _applied_theme_chapter
+
+
+func apply_chapter_theme(theme_res: Theme) -> void:
+	_ensure_nodes()
+	theme = theme_res
+	var pal: Dictionary = ChapterThemesScript.get_palette(theme_res, 1)
+	_applied_theme_chapter = int(pal["chapter"])
+	_card_radius = int(pal["corner_radius"])
+	_card_border_w = maxi(1, int(pal["border_width"]))
+	_card_available_col = pal["surface"]
+	_card_purchased_col = pal["surface_purchased"]
+	_card_locked_col = pal["surface_locked"]
+	_card_border_col = pal["border"]
+	_card_text_primary = pal["text_primary"]
+	_card_text_muted = pal["text_muted"]
+	_card_accent_col = pal["accent"]
+
+	_backdrop.color = COLOR_BACKDROP
+	_modal_panel.add_theme_stylebox_override(
+		"panel",
+		ChapterThemesScript.make_panel_box(pal["bg"], pal["border"], _card_radius + 2, 18, _card_border_w)
+	)
+	for lbl: Label in [_title_label, _data_budget_label, _compute_budget_label, _money_budget_label]:
+		lbl.add_theme_color_override("font_color", _card_text_primary)
+	_empty_label.add_theme_color_override("font_color", _card_text_muted)
+	_styles_applied = true
+	_refresh_upgrade_cards()
 
 
 func open_panel() -> void:
@@ -156,13 +199,7 @@ func _ensure_nodes() -> void:
 func _apply_greybox_styles() -> void:
 	if _styles_applied or not _nodes_cached:
 		return
-	_backdrop.color = COLOR_BACKDROP
-	_modal_panel.add_theme_stylebox_override("panel", _make_box(COLOR_MODAL_BG, 10, 18))
-
-	for lbl: Label in [_title_label, _data_budget_label, _compute_budget_label, _money_budget_label]:
-		lbl.add_theme_color_override("font_color", COLOR_TEXT_DARK)
-	_empty_label.add_theme_color_override("font_color", COLOR_TEXT_MUTED)
-	_styles_applied = true
+	apply_chapter_theme(ChapterThemesScript.load_chapter_theme(1))
 
 
 func _refresh_budget() -> void:
@@ -211,18 +248,23 @@ func _refresh_upgrade_cards() -> void:
 		var node_state: String = str(status.get("state", "locked"))
 		_states_by_id[upg_id] = node_state
 
-		var card_bg: Color = COLOR_CARD_LOCKED
+		var card_bg: Color = _card_locked_col
 		var state_key: String = "UPG_STATE_LOCKED"
-		var state_color: Color = COLOR_STATE_LOCKED
+		var state_color: Color = _card_text_muted
 		if node_state == "purchased":
-			card_bg = COLOR_CARD_PURCHASED
+			card_bg = _card_purchased_col
 			state_key = "UPG_STATE_PURCHASED"
 			state_color = COLOR_STATE_PURCHASED
 		elif node_state == "available":
-			card_bg = COLOR_CARD_AVAILABLE
+			card_bg = _card_available_col
 			state_key = "UPG_STATE_AVAILABLE"
-			state_color = COLOR_STATE_AVAILABLE
-		(widgets["style"] as StyleBoxFlat).bg_color = card_bg
+			state_color = _card_accent_col
+
+		var card_style := widgets["style"] as StyleBoxFlat
+		card_style.bg_color = card_bg
+		card_style.border_color = _card_border_col
+		card_style.set_corner_radius_all(_card_radius)
+		card_style.set_border_width_all(_card_border_w)
 
 		var cat_raw: String = str(upg.get("category", "language")).to_lower()
 		var cat_key: String = str(CATEGORY_KEY_MAP.get(cat_raw, "CAT_LANGUAGE"))
@@ -230,6 +272,7 @@ func _refresh_upgrade_cards() -> void:
 
 		var item_title := widgets["title_label"] as Label
 		item_title.text_direction = text_dir
+		item_title.add_theme_color_override("font_color", _card_text_primary)
 		item_title.text = _t("UPG_HEADER_FORMAT", {
 			"category": _t(cat_key),
 			"title": title_txt,
@@ -242,16 +285,19 @@ func _refresh_upgrade_cards() -> void:
 
 		var desc_lbl := widgets["desc_label"] as Label
 		desc_lbl.text_direction = text_dir
+		desc_lbl.add_theme_color_override("font_color", _card_text_muted)
 		desc_lbl.text = _content_t("UPG", upg_id, "DESCRIPTION", str(upg.get("description", "")))
 
 		var cost_lbl := widgets["cost_label"] as Label
 		cost_lbl.text_direction = text_dir
+		cost_lbl.add_theme_color_override("font_color", _card_text_primary)
 		cost_lbl.text = _t("UPG_COST_PREFIX", {"costs": _format_costs(upg.get("costs", {}))})
 
 		var prereqs: Array = upg.get("prereqs", [])
 		var req_lbl := widgets["req_label"] as Label
 		req_lbl.visible = not prereqs.is_empty()
 		req_lbl.text_direction = text_dir
+		req_lbl.add_theme_color_override("font_color", _card_text_muted)
 		if req_lbl.visible:
 			req_lbl.text = _t("UPG_REQUIRES_PREFIX", {"prereqs": _format_prereqs(prereqs)})
 
@@ -269,7 +315,7 @@ func _refresh_upgrade_cards() -> void:
 
 func _create_upgrade_card(upg_id: String) -> Dictionary:
 	var card := PanelContainer.new()
-	var style := _make_box(COLOR_CARD_LOCKED, 8, 14)
+	var style := ChapterThemesScript.make_panel_box(_card_locked_col, _card_border_col, _card_radius, 14, _card_border_w)
 	card.add_theme_stylebox_override("panel", style)
 
 	var hbox := HBoxContainer.new()
@@ -287,7 +333,7 @@ func _create_upgrade_card(upg_id: String) -> Dictionary:
 
 	var item_title := Label.new()
 	item_title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	item_title.add_theme_color_override("font_color", COLOR_TEXT_DARK)
+	item_title.add_theme_color_override("font_color", _card_text_primary)
 	header_row.add_child(item_title)
 
 	var state_lbl := Label.new()
@@ -295,7 +341,7 @@ func _create_upgrade_card(upg_id: String) -> Dictionary:
 
 	var desc_lbl := Label.new()
 	desc_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	desc_lbl.add_theme_color_override("font_color", COLOR_TEXT_MUTED)
+	desc_lbl.add_theme_color_override("font_color", _card_text_muted)
 	info_vbox.add_child(desc_lbl)
 
 	var meta_row := HBoxContainer.new()
@@ -303,11 +349,11 @@ func _create_upgrade_card(upg_id: String) -> Dictionary:
 	info_vbox.add_child(meta_row)
 
 	var cost_lbl := Label.new()
-	cost_lbl.add_theme_color_override("font_color", COLOR_TEXT_DARK)
+	cost_lbl.add_theme_color_override("font_color", _card_text_primary)
 	meta_row.add_child(cost_lbl)
 
 	var req_lbl := Label.new()
-	req_lbl.add_theme_color_override("font_color", COLOR_TEXT_MUTED)
+	req_lbl.add_theme_color_override("font_color", _card_text_muted)
 	meta_row.add_child(req_lbl)
 
 	var buy_btn := Button.new()

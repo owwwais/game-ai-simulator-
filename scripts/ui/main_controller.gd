@@ -1,8 +1,8 @@
 extends Control
 ## Root scene controller (`scenes/main.tscn`): instantiates runtime systems, wires them to
-## autoloads (`GameState`, `ContentDB`, `Localization`) and all grey-box UI screens/modals
-## (`Chapter1Screen`, `UpgradePanel`, `ChapterCard`, `ShutdownScreen`, `TitleScreen`, `PauseMenu`),
-## boots on the Title/Main Menu, and pauses simulation ticks whenever modal screens are open.
+## autoloads (`GameState`, `ContentDB`, `Localization`), per-chapter `Theme` switching,
+## `ChapterTransition` (glitch -> chapter card -> new UI), and all grey-box UI screens/modals,
+## booting on the Title/Main Menu and pausing simulation ticks whenever modal screens are open.
 
 const InboxSystemScript := preload("res://scripts/systems/inbox_system.gd")
 const UpgradeSystemScript := preload("res://scripts/systems/upgrade_system.gd")
@@ -22,6 +22,7 @@ var save_system: Node = null
 
 var chapter1_screen: Control = null
 var upgrade_panel: Control = null
+var chapter_transition: Control = null
 var chapter_card: Control = null
 var shutdown_screen: Control = null
 var title_screen: Control = null
@@ -118,6 +119,7 @@ func setup_with_dependencies(
 		state.shutdown.connect(_on_state_shutdown)
 
 	_bind_all_ui_screens()
+	apply_chapter_theme(int(state.chapter))
 	_initialized = true
 	show_title_screen()
 
@@ -145,7 +147,15 @@ func _unhandled_input(event: InputEvent) -> void:
 			get_viewport().set_input_as_handled()
 
 
+func step_transition(delta: float) -> void:
+	if chapter_transition != null:
+		chapter_transition.call("step", delta)
+
+
 func step_simulation(delta: float) -> void:
+	if chapter_transition != null and str(chapter_transition.call("get_phase")) == "glitch":
+		chapter_transition.call("step", delta)
+		return
 	if is_simulation_paused():
 		return
 	if state != null:
@@ -161,6 +171,8 @@ func is_simulation_paused() -> bool:
 		return true
 	if title_screen != null and title_screen.visible:
 		return true
+	if chapter_transition != null and bool(chapter_transition.call("is_active")):
+		return true
 	if chapter_card != null and chapter_card.visible:
 		return true
 	if shutdown_screen != null and shutdown_screen.visible:
@@ -170,6 +182,24 @@ func is_simulation_paused() -> bool:
 	if upgrade_panel != null and upgrade_panel.visible:
 		return true
 	return false
+
+
+func get_transition_phase() -> String:
+	if chapter_transition != null:
+		return str(chapter_transition.call("get_phase"))
+	return "idle"
+
+
+func get_active_theme_chapter() -> int:
+	if chapter_transition != null:
+		return int(chapter_transition.call("get_active_theme_chapter"))
+	return 1
+
+
+func apply_chapter_theme(chapter_num: int) -> Theme:
+	if chapter_transition != null:
+		return chapter_transition.call("apply_chapter_theme", chapter_num) as Theme
+	return null
 
 
 func show_title_screen() -> void:
@@ -190,14 +220,23 @@ func start_fresh_session(show_intro_card: bool = false) -> void:
 	if inbox_system != null:
 		inbox_system.spawn_next()
 
-	if show_intro_card and chapter_card != null and state != null:
-		var ch_num: int = int(state.chapter)
+	var ch_num: int = int(state.chapter) if state != null else 1
+	if show_intro_card and chapter_transition != null:
 		var ch_def: Dictionary = (
 			chapter_system.get_chapter_definition(ch_num)
 			if chapter_system != null
 			else {}
 		)
-		chapter_card.call("show_chapter", ch_num, ch_def)
+		chapter_transition.call("show_intro_card", ch_num, ch_def)
+	elif show_intro_card and chapter_card != null:
+		var ch_def_fallback: Dictionary = (
+			chapter_system.get_chapter_definition(ch_num)
+			if chapter_system != null
+			else {}
+		)
+		chapter_card.call("show_chapter", ch_num, ch_def_fallback)
+	else:
+		apply_chapter_theme(ch_num)
 
 
 func continue_saved_session() -> Dictionary:
@@ -212,6 +251,8 @@ func continue_saved_session() -> Dictionary:
 	_hide_gameplay_modals()
 	if title_screen != null:
 		title_screen.visible = false
+	if state != null:
+		apply_chapter_theme(int(state.chapter))
 	if chapter1_screen != null:
 		chapter1_screen.call("refresh_all")
 	if upgrade_panel != null:
@@ -227,6 +268,7 @@ func continue_saved_session() -> Dictionary:
 func _cache_ui_nodes() -> void:
 	chapter1_screen = get_node_or_null("Chapter1Screen") as Control
 	upgrade_panel = get_node_or_null("UpgradePanel") as Control
+	chapter_transition = get_node_or_null("ChapterTransition") as Control
 	chapter_card = get_node_or_null("ChapterCard") as Control
 	shutdown_screen = get_node_or_null("ShutdownScreen") as Control
 	title_screen = get_node_or_null("TitleScreen") as Control
@@ -242,7 +284,7 @@ func _connect_ui_signals_once() -> void:
 		chapter1_screen.connect("advance_chapter_requested", _on_advance_chapter_requested)
 	if upgrade_panel != null:
 		upgrade_panel.connect("close_requested", _on_upgrade_panel_close_requested)
-	if chapter_card != null:
+	if chapter_card != null and chapter_transition == null:
 		chapter_card.connect("continue_requested", _on_chapter_card_continue_requested)
 	if shutdown_screen != null:
 		shutdown_screen.connect("restore_requested", _on_shutdown_restore_requested)
@@ -280,9 +322,18 @@ func _bind_all_ui_screens() -> void:
 		title_screen.call("bind_systems", localization, save_system)
 	if pause_menu != null and pause_menu.has_method("bind_systems"):
 		pause_menu.call("bind_systems", localization, save_system)
+	if chapter_transition != null and chapter_transition.has_method("bind_ui"):
+		chapter_transition.call(
+			"bind_ui",
+			localization,
+			chapter_card,
+			[chapter1_screen, upgrade_panel, chapter_card, pause_menu]
+		)
 
 
 func _hide_gameplay_modals() -> void:
+	if chapter_transition != null:
+		chapter_transition.call("cancel")
 	if upgrade_panel != null:
 		upgrade_panel.visible = false
 	if chapter_card != null:
@@ -326,6 +377,7 @@ func _on_pause_main_menu_requested() -> void:
 func _on_advance_chapter_requested() -> void:
 	if chapter_system == null:
 		return
+	var prev_ch: int = int(state.chapter) if state != null else 1
 	var res: Dictionary = chapter_system.advance_chapter()
 	if not bool(res.get("ok", false)):
 		return
@@ -333,10 +385,13 @@ func _on_advance_chapter_requested() -> void:
 		news_system.evaluate_triggers()
 	if inbox_system != null and inbox_system.inbox.is_empty():
 		inbox_system.spawn_next()
-	if not bool(res.get("run_completed", false)) and chapter_card != null:
+	if not bool(res.get("run_completed", false)):
 		var new_ch: int = int(res.get("new_chapter", state.chapter if state != null else 1))
 		var ch_def: Dictionary = res.get("chapter_def", {})
-		chapter_card.call("show_chapter", new_ch, ch_def)
+		if chapter_transition != null:
+			chapter_transition.call("start_transition", prev_ch, new_ch, ch_def)
+		elif chapter_card != null:
+			chapter_card.call("show_chapter", new_ch, ch_def)
 
 
 func _on_chapter_card_continue_requested(_chapter: int) -> void:
@@ -345,6 +400,8 @@ func _on_chapter_card_continue_requested(_chapter: int) -> void:
 
 
 func _on_state_shutdown(reason: String) -> void:
+	if chapter_transition != null:
+		chapter_transition.call("cancel")
 	if upgrade_panel != null:
 		upgrade_panel.visible = false
 	if pause_menu != null:
@@ -364,6 +421,8 @@ func _on_shutdown_restore_requested() -> void:
 		return
 	if shutdown_screen != null:
 		shutdown_screen.visible = false
+	if state != null:
+		apply_chapter_theme(int(state.chapter))
 	if news_system != null:
 		news_system.evaluate_triggers()
 	if inbox_system != null and inbox_system.inbox.is_empty():

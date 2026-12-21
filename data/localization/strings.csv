@@ -79,6 +79,7 @@ SHUTDOWN_RESTORE_BTN,Restore from Chapter {chapter} Checkpoint
 CHAPTER_CARD_HEADER,CHAPTER {chapter}
 CHAPTER_UNLOCK_PREFIX,New Access: {summary}
 CHAPTER_CONTINUE_BTN,Initialize Interface
+CHAPTER_GLITCH_BANNER,RECONFIGURING INTERFACE // ESCALATING PERMISSIONS...
 SAVE_SAVED_OK,Checkpoint saved.
 SAVE_FAILED_WARN,Save failed ({reason}).
 SAVE_CORRUPTED_WARN,Save file could not be loaded ({reason}).

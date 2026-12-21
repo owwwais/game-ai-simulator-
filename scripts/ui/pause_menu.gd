@@ -12,6 +12,7 @@ signal main_menu_requested
 signal settings_changed(settings: Dictionary)
 
 const LocalizationScript := preload("res://scripts/core/localization.gd")
+const ChapterThemesScript := preload("res://scripts/ui/chapter_themes.gd")
 
 const TEXT_SPEED_IDS: Array[String] = ["normal", "fast", "instant"]
 const TEXT_SPEED_KEY_MAP: Dictionary = {
@@ -38,6 +39,7 @@ var save_system: Node = null
 
 var _nodes_cached: bool = false
 var _styles_applied: bool = false
+var _applied_theme_chapter: int = 1
 var _settings_only: bool = false
 var _updating_controls: bool = false
 
@@ -82,6 +84,40 @@ func bind_systems(p_localization: Node, p_save_system: Node = null) -> void:
 	_connect_all()
 	_apply_current_direction()
 	refresh_all()
+
+
+func get_applied_theme_chapter() -> int:
+	return _applied_theme_chapter
+
+
+func apply_chapter_theme(theme_res: Theme) -> void:
+	_ensure_nodes()
+	theme = theme_res
+	var pal: Dictionary = ChapterThemesScript.get_palette(theme_res, 1)
+	_applied_theme_chapter = int(pal["chapter"])
+	var radius: int = int(pal["corner_radius"])
+	var bw: int = maxi(1, int(pal["border_width"]))
+
+	_backdrop.color = COLOR_BACKDROP
+	_modal_panel.add_theme_stylebox_override(
+		"panel",
+		ChapterThemesScript.make_panel_box(pal["surface"], pal["border"], radius + 2, 24, bw)
+	)
+	_settings_panel.add_theme_stylebox_override(
+		"panel",
+		ChapterThemesScript.make_panel_box(pal["sidebar"], pal["border"], radius, 16, bw)
+	)
+
+	for lbl: Label in [
+		_title_label,
+		_language_label,
+		_volume_label,
+		_volume_value_label,
+		_text_speed_label,
+	]:
+		lbl.add_theme_color_override("font_color", pal["text_primary"])
+	_settings_header_label.add_theme_color_override("font_color", pal["text_muted"])
+	_styles_applied = true
 
 
 func open_pause() -> void:
@@ -229,21 +265,7 @@ func _ensure_nodes() -> void:
 func _apply_greybox_styles() -> void:
 	if _styles_applied or not _nodes_cached:
 		return
-	_backdrop.color = COLOR_BACKDROP
-	_modal_panel.add_theme_stylebox_override("panel", _make_box(COLOR_MODAL_BG, 12, 24))
-	_settings_panel.add_theme_stylebox_override("panel", _make_box(COLOR_SETTINGS_BG, 8, 16))
-
-	for lbl: Label in [
-		_title_label,
-		_language_label,
-		_volume_label,
-		_volume_value_label,
-		_text_speed_label,
-	]:
-		lbl.add_theme_color_override("font_color", COLOR_TEXT_DARK)
-	_settings_header_label.add_theme_color_override("font_color", COLOR_TEXT_MUTED)
-
-	_styles_applied = true
+	apply_chapter_theme(ChapterThemesScript.load_chapter_theme(1))
 
 
 func _populate_language_options() -> void:

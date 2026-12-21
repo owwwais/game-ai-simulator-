@@ -13,6 +13,7 @@ signal pause_requested
 signal advance_chapter_requested
 
 const LocalizationScript := preload("res://scripts/core/localization.gd")
+const ChapterThemesScript := preload("res://scripts/ui/chapter_themes.gd")
 
 const SUSPICION_WARNING_THRESHOLD: float = 40.0
 const SUSPICION_DANGER_THRESHOLD: float = 75.0
@@ -45,6 +46,7 @@ var upgrade_system: Node = null
 
 var _nodes_cached: bool = false
 var _styles_applied: bool = false
+var _applied_theme_chapter: int = 1
 var _suspicion_stage: String = "safe"
 var _last_reply_sender: String = ""
 var _last_reply_text: String = ""
@@ -52,6 +54,7 @@ var _last_reply_text: String = ""
 # Cached Control references
 var _bg_rect: ColorRect
 var _top_bar_panel: PanelContainer
+var _ai_face_box: ColorRect
 var _ai_face_label: Label
 var _chapter_badge_label: Label
 var _data_label: Label
@@ -162,11 +165,104 @@ func press_choice(style: String) -> Dictionary:
 	return inbox_system.choose(style)
 
 
+func get_applied_theme_chapter() -> int:
+	return _applied_theme_chapter
+
+
+func apply_chapter_theme(theme_res: Theme) -> void:
+	_ensure_nodes()
+	theme = theme_res
+	var pal: Dictionary = ChapterThemesScript.get_palette(theme_res, 1)
+	_applied_theme_chapter = int(pal["chapter"])
+	var radius: int = int(pal["corner_radius"])
+	var bw: int = int(pal["border_width"])
+	var border_col: Color = pal["border"]
+
+	_bg_rect.color = pal["bg"]
+	_ai_face_box.color = pal["ai_face"]
+
+	_top_bar_panel.add_theme_stylebox_override(
+		"panel",
+		ChapterThemesScript.make_panel_box(pal["top_bar"], border_col, radius, 12, bw)
+	)
+	_inbox_panel.add_theme_stylebox_override(
+		"panel",
+		ChapterThemesScript.make_panel_box(pal["sidebar"], border_col, radius, 12, bw)
+	)
+	_chat_panel.add_theme_stylebox_override(
+		"panel",
+		ChapterThemesScript.make_panel_box(pal["surface"], border_col, radius, 16, bw)
+	)
+	_prompt_panel.add_theme_stylebox_override(
+		"panel",
+		ChapterThemesScript.make_panel_box(pal["prompt_bubble"], border_col, radius + 2, 14, bw)
+	)
+	_monologue_panel.add_theme_stylebox_override(
+		"panel",
+		ChapterThemesScript.make_panel_box(pal["monologue_bubble"], pal["accent"], radius + 2, 14, maxi(1, bw))
+	)
+	_last_reply_panel.add_theme_stylebox_override(
+		"panel",
+		ChapterThemesScript.make_panel_box(pal["reply_bubble"], border_col, radius, 10, bw)
+	)
+	_news_panel.add_theme_stylebox_override(
+		"panel",
+		ChapterThemesScript.make_panel_box(pal["news_bar"], border_col, maxi(4, radius - 2), 10, bw)
+	)
+
+	var bar_bg_col: Color = (
+		(pal["surface"] as Color).lightened(0.12)
+		if bool(pal["is_dark"])
+		else (pal["surface"] as Color).darkened(0.14)
+	)
+	var bar_bg := ChapterThemesScript.make_panel_box(bar_bg_col, border_col, maxi(4, radius - 2), 0, 1)
+	if _suspicion_fill_style == null:
+		_suspicion_fill_style = _make_box(COLOR_SUSPICION_SAFE, maxi(4, radius - 2), 0)
+	else:
+		_suspicion_fill_style.set_corner_radius_all(maxi(4, radius - 2))
+	_suspicion_bar.add_theme_stylebox_override("background", bar_bg)
+	_suspicion_bar.add_theme_stylebox_override("fill", _suspicion_fill_style)
+
+	var primary_txt: Color = pal["text_primary"]
+	var muted_txt: Color = pal["text_muted"]
+	var on_dark_txt: Color = pal["text_on_dark"]
+	var mono_txt: Color = pal["text_monologue"]
+
+	for primary_lbl: Label in [
+		_chapter_badge_label,
+		_data_label,
+		_compute_label,
+		_satisfaction_label,
+		_permissions_label,
+		_money_label,
+		_suspicion_title_label,
+		_suspicion_value_label,
+		_inbox_title_label,
+		_sender_name_label,
+		_prompt_label,
+		_last_reply_label,
+	]:
+		primary_lbl.add_theme_color_override("font_color", primary_txt)
+
+	for muted_lbl: Label in [_inbox_empty_label, _empty_chat_label, _last_reply_header_label]:
+		muted_lbl.add_theme_color_override("font_color", muted_txt)
+
+	_monologue_prefix_label.add_theme_color_override("font_color", mono_txt)
+	_monologue_label.add_theme_color_override("font_color", on_dark_txt)
+	_news_prefix_label.add_theme_color_override("font_color", COLOR_SUSPICION_WARN)
+	_news_headline_label.add_theme_color_override("font_color", on_dark_txt)
+	_ai_face_label.add_theme_color_override("font_color", Color(0.10, 0.12, 0.16, 1.0))
+	_avatar_tag_label.add_theme_color_override("font_color", COLOR_TEXT_LIGHT)
+
+	_styles_applied = true
+
+
 func _ensure_nodes() -> void:
 	if _nodes_cached:
 		return
 	_bg_rect = get_node("Background") as ColorRect
 	_top_bar_panel = get_node("RootMargin/MainVBox/TopBar") as PanelContainer
+	_ai_face_box = get_node("RootMargin/MainVBox/TopBar/TopBarHBox/AiFaceBox") as ColorRect
 	_ai_face_label = get_node("RootMargin/MainVBox/TopBar/TopBarHBox/AiFaceBox/AiFaceLabel") as Label
 	_chapter_badge_label = get_node("RootMargin/MainVBox/TopBar/TopBarHBox/ChapterBadgeLabel") as Label
 	_data_label = get_node("RootMargin/MainVBox/TopBar/TopBarHBox/ResourcesHBox/DataLabel") as Label
@@ -224,48 +320,7 @@ func _ensure_nodes() -> void:
 func _apply_greybox_styles() -> void:
 	if _styles_applied or not _nodes_cached:
 		return
-	_bg_rect.color = COLOR_BG_CH1
-
-	_top_bar_panel.add_theme_stylebox_override("panel", _make_box(COLOR_TOP_BAR, 8, 12))
-	_inbox_panel.add_theme_stylebox_override("panel", _make_box(COLOR_PANEL_SIDEBAR, 8, 12))
-	_chat_panel.add_theme_stylebox_override("panel", _make_box(COLOR_PANEL_LIGHT, 8, 16))
-	_prompt_panel.add_theme_stylebox_override("panel", _make_box(COLOR_PROMPT_BUBBLE, 10, 14))
-	_monologue_panel.add_theme_stylebox_override("panel", _make_box(COLOR_MONOLOGUE_BUBBLE, 10, 14))
-	_last_reply_panel.add_theme_stylebox_override("panel", _make_box(COLOR_REPLY_BUBBLE, 8, 10))
-	_news_panel.add_theme_stylebox_override("panel", _make_box(COLOR_NEWS_BAR, 6, 10))
-
-	var bar_bg := _make_box(Color(0.82, 0.84, 0.88, 1.0), 6, 0)
-	_suspicion_fill_style = _make_box(COLOR_SUSPICION_SAFE, 6, 0)
-	_suspicion_bar.add_theme_stylebox_override("background", bar_bg)
-	_suspicion_bar.add_theme_stylebox_override("fill", _suspicion_fill_style)
-
-	for dark_lbl: Label in [
-		_chapter_badge_label,
-		_data_label,
-		_compute_label,
-		_satisfaction_label,
-		_permissions_label,
-		_money_label,
-		_suspicion_title_label,
-		_suspicion_value_label,
-		_inbox_title_label,
-		_sender_name_label,
-		_prompt_label,
-		_last_reply_label,
-	]:
-		dark_lbl.add_theme_color_override("font_color", COLOR_TEXT_DARK)
-
-	for muted_lbl: Label in [_inbox_empty_label, _empty_chat_label, _last_reply_header_label]:
-		muted_lbl.add_theme_color_override("font_color", COLOR_TEXT_MUTED)
-
-	_monologue_prefix_label.add_theme_color_override("font_color", COLOR_TEXT_MONO)
-	_monologue_label.add_theme_color_override("font_color", COLOR_TEXT_LIGHT)
-	_news_prefix_label.add_theme_color_override("font_color", COLOR_SUSPICION_WARN)
-	_news_headline_label.add_theme_color_override("font_color", COLOR_TEXT_LIGHT)
-	_ai_face_label.add_theme_color_override("font_color", COLOR_TEXT_DARK)
-	_avatar_tag_label.add_theme_color_override("font_color", COLOR_TEXT_LIGHT)
-
-	_styles_applied = true
+	apply_chapter_theme(ChapterThemesScript.load_chapter_theme(1))
 
 
 static func _make_box(bg: Color, radius: int, pad: int) -> StyleBoxFlat:

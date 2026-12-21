@@ -1,12 +1,13 @@
-[gd_scene load_steps=8 format=3]
+[gd_scene load_steps=9 format=3]
 
 [ext_resource type="Script" path="res://scripts/ui/main_controller.gd" id="1_main"]
 [ext_resource type="PackedScene" path="res://scenes/chapter1_screen.tscn" id="2_ch1"]
 [ext_resource type="PackedScene" path="res://scenes/upgrade_panel.tscn" id="3_upg"]
-[ext_resource type="PackedScene" path="res://scenes/chapter_card.tscn" id="4_card"]
-[ext_resource type="PackedScene" path="res://scenes/shutdown_screen.tscn" id="5_shut"]
-[ext_resource type="PackedScene" path="res://scenes/title_screen.tscn" id="6_title"]
-[ext_resource type="PackedScene" path="res://scenes/pause_menu.tscn" id="7_pause"]
+[ext_resource type="PackedScene" path="res://scenes/chapter_transition.tscn" id="4_trans"]
+[ext_resource type="PackedScene" path="res://scenes/chapter_card.tscn" id="5_card"]
+[ext_resource type="PackedScene" path="res://scenes/shutdown_screen.tscn" id="6_shut"]
+[ext_resource type="PackedScene" path="res://scenes/title_screen.tscn" id="7_title"]
+[ext_resource type="PackedScene" path="res://scenes/pause_menu.tscn" id="8_pause"]
 
 [node name="Main" type="Control"]
 layout_mode = 3
@@ -24,17 +25,21 @@ layout_mode = 1
 visible = false
 layout_mode = 1
 
-[node name="ChapterCard" parent="." instance=ExtResource("4_card")]
+[node name="ChapterTransition" parent="." instance=ExtResource("4_trans")]
 visible = false
 layout_mode = 1
 
-[node name="ShutdownScreen" parent="." instance=ExtResource("5_shut")]
+[node name="ChapterCard" parent="." instance=ExtResource("5_card")]
 visible = false
 layout_mode = 1
 
-[node name="TitleScreen" parent="." instance=ExtResource("6_title")]
+[node name="ShutdownScreen" parent="." instance=ExtResource("6_shut")]
+visible = false
 layout_mode = 1
 
-[node name="PauseMenu" parent="." instance=ExtResource("7_pause")]
+[node name="TitleScreen" parent="." instance=ExtResource("7_title")]
+layout_mode = 1
+
+[node name="PauseMenu" parent="." instance=ExtResource("8_pause")]
 visible = false
 layout_mode = 1

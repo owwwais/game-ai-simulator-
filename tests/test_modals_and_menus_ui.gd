@@ -317,15 +317,20 @@ func test_main_controller_end_to_end_flow_modals_shutdown_restore_and_continue()
 	assert_false(title.visible)
 	assert_almost_eq(gs.get_resource("data"), 135.0, 0.001)
 
-	# 5. Advance to Chapter 2 -> shows Chapter 2 Card -> dismiss -> hit 100% suspicion -> ShutdownScreen -> Restore
+	# 5. Advance to Chapter 2 -> glitch phase -> Chapter 2 Card -> dismiss -> hit 100% suspicion -> ShutdownScreen -> Restore
 	var adv_btn := ch1.get_node("RootMargin/MainVBox/TopBar/TopBarHBox/ActionsHBox/AdvanceChapterButton") as Button
 	assert_true(adv_btn.visible)
 	adv_btn.pressed.emit()
 	assert_eq(gs.chapter, 2)
+	assert_eq(str(main_ctrl.call("get_transition_phase")), "glitch")
+	assert_false(card.visible)
+	main_ctrl.call("step_simulation", 1.0)
+	assert_eq(str(main_ctrl.call("get_transition_phase")), "card")
 	assert_true(card.visible)
 	assert_eq(int(card.call("get_displayed_chapter")), 2)
 	card_continue_btn.pressed.emit()
 	assert_false(card.visible)
+	assert_eq(str(main_ctrl.call("get_transition_phase")), "idle")
 
 	gs.set_resource("data", 999.0)
 	gs.set_resource("suspicion", 100.0)

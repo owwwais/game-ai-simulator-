@@ -7,6 +7,7 @@ extends Control
 signal continue_requested(chapter: int)
 
 const LocalizationScript := preload("res://scripts/core/localization.gd")
+const ChapterThemesScript := preload("res://scripts/ui/chapter_themes.gd")
 
 const COLOR_BACKDROP := Color(0.07, 0.09, 0.13, 0.92)
 const COLOR_CARD := Color(0.97, 0.98, 0.99, 1.0)
@@ -21,6 +22,7 @@ var localization: Node = null
 
 var _nodes_cached: bool = false
 var _styles_applied: bool = false
+var _applied_theme_chapter: int = 1
 var _current_chapter: int = 1
 var _current_def: Dictionary = {}
 
@@ -75,6 +77,37 @@ func get_displayed_chapter() -> int:
 	return _current_chapter
 
 
+func get_applied_theme_chapter() -> int:
+	return _applied_theme_chapter
+
+
+func apply_chapter_theme(theme_res: Theme) -> void:
+	_ensure_nodes()
+	theme = theme_res
+	var pal: Dictionary = ChapterThemesScript.get_palette(theme_res, 1)
+	_applied_theme_chapter = int(pal["chapter"])
+	var radius: int = int(pal["corner_radius"])
+	var bw: int = maxi(1, int(pal["border_width"]))
+
+	_backdrop.color = COLOR_BACKDROP
+	_ai_face_box.color = pal["ai_face"]
+	_card_panel.add_theme_stylebox_override(
+		"panel",
+		ChapterThemesScript.make_panel_box(pal["surface"], pal["border"], radius + 2, 30, bw)
+	)
+	_unlock_panel.add_theme_stylebox_override(
+		"panel",
+		ChapterThemesScript.make_panel_box(pal["prompt_bubble"], pal["accent"], radius, 14, bw)
+	)
+
+	_ai_face_label.add_theme_color_override("font_color", Color(0.10, 0.12, 0.16, 1.0))
+	_header_label.add_theme_color_override("font_color", pal["text_muted"])
+	_title_label.add_theme_color_override("font_color", pal["text_primary"])
+	_subtitle_label.add_theme_color_override("font_color", pal["text_muted"])
+	_unlock_label.add_theme_color_override("font_color", pal["accent"])
+	_styles_applied = true
+
+
 func refresh_all() -> void:
 	_ensure_nodes()
 	if _current_def.is_empty() and content_db != null and content_db.has_method("get_chapter"):
@@ -121,34 +154,7 @@ func _ensure_nodes() -> void:
 func _apply_greybox_styles() -> void:
 	if _styles_applied or not _nodes_cached:
 		return
-	_backdrop.color = COLOR_BACKDROP
-	_ai_face_box.color = COLOR_AI_FACE
-
-	var card_box := StyleBoxFlat.new()
-	card_box.bg_color = COLOR_CARD
-	card_box.set_corner_radius_all(12)
-	card_box.content_margin_left = 32.0
-	card_box.content_margin_right = 32.0
-	card_box.content_margin_top = 28.0
-	card_box.content_margin_bottom = 28.0
-	_card_panel.add_theme_stylebox_override("panel", card_box)
-
-	var unlock_box := StyleBoxFlat.new()
-	unlock_box.bg_color = COLOR_UNLOCK_PANEL
-	unlock_box.set_corner_radius_all(8)
-	unlock_box.content_margin_left = 16.0
-	unlock_box.content_margin_right = 16.0
-	unlock_box.content_margin_top = 10.0
-	unlock_box.content_margin_bottom = 10.0
-	_unlock_panel.add_theme_stylebox_override("panel", unlock_box)
-
-	_ai_face_label.add_theme_color_override("font_color", COLOR_TEXT_DARK)
-	_header_label.add_theme_color_override("font_color", COLOR_TEXT_MUTED)
-	_title_label.add_theme_color_override("font_color", COLOR_TEXT_DARK)
-	_subtitle_label.add_theme_color_override("font_color", COLOR_TEXT_MUTED)
-	_unlock_label.add_theme_color_override("font_color", COLOR_TEXT_ACCENT)
-
-	_styles_applied = true
+	apply_chapter_theme(ChapterThemesScript.load_chapter_theme(1))
 
 
 func _connect_all() -> void:
