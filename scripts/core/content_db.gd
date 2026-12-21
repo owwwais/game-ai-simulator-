@@ -75,6 +75,17 @@ const NEWS_REQUIRED_HEADERS: Array[String] = [
 	"headline",
 ]
 
+const CHAPTER_REQUIRED_HEADERS: Array[String] = [
+	"chapter",
+	"id",
+	"title",
+	"subtitle",
+	"unlock_summary",
+	"required_permissions",
+	"complete_conditions",
+	"entry_effects",
+]
+
 var is_loaded: bool = false
 var last_errors: Array[String] = []
 
@@ -86,6 +97,9 @@ var upgrade_order: Array[String] = []
 
 var news: Dictionary = {}
 var news_order: Array[String] = []
+
+var chapters: Dictionary = {}
+var chapter_order: Array[int] = []
 
 
 func _ready() -> void:
@@ -105,9 +119,11 @@ func clear() -> void:
 	upgrade_order.clear()
 	news.clear()
 	news_order.clear()
+	chapters.clear()
+	chapter_order.clear()
 
 
-## Loads messages.csv, upgrades.csv, and news.csv from `data_dir`.
+## Loads messages.csv, upgrades.csv, news.csv, and (if present) chapters.csv from `data_dir`.
 ## Atomic: if any validation error occurs, live tables are not replaced.
 func load_all(data_dir: String = DEFAULT_DATA_DIR) -> Dictionary:
 	var files: Dictionary = {
@@ -125,6 +141,10 @@ func load_all(data_dir: String = DEFAULT_DATA_DIR) -> Dictionary:
 		var content: String = FileAccess.get_file_as_string(path)
 		csv_texts[key] = content
 
+	var chapters_path := "%s/chapters.csv" % data_dir
+	if FileAccess.file_exists(chapters_path):
+		csv_texts["chapters"] = FileAccess.get_file_as_string(chapters_path)
+
 	if not file_errors.is_empty():
 		last_errors = file_errors
 		return {"ok": false, "errors": file_errors}
@@ -133,7 +153,7 @@ func load_all(data_dir: String = DEFAULT_DATA_DIR) -> Dictionary:
 
 
 ## Loads and cross-validates content from raw CSV text dictionary:
-## {"messages": String, "upgrades": String, "news": String}.
+## {"messages": String, "upgrades": String, "news": String, optional "chapters": String}.
 func load_from_csv_strings(csv_texts: Dictionary) -> Dictionary:
 	var errors: Array[String] = []
 
@@ -150,13 +170,17 @@ func load_from_csv_strings(csv_texts: Dictionary) -> Dictionary:
 	var parsed_upgrade_order: Array[String] = []
 	var parsed_news: Dictionary = {}
 	var parsed_news_order: Array[String] = []
+	var parsed_chapters: Dictionary = {}
+	var parsed_chapter_order: Array[int] = []
 
 	_load_upgrades_table(str(csv_texts["upgrades"]), parsed_upgrades, parsed_upgrade_order, errors)
 	_load_messages_table(str(csv_texts["messages"]), parsed_messages, parsed_message_order, errors)
 	_load_news_table(str(csv_texts["news"]), parsed_news, parsed_news_order, errors)
+	if csv_texts.has("chapters"):
+		_load_chapters_table(str(csv_texts["chapters"]), parsed_chapters, parsed_chapter_order, errors)
 
 	# Cross-reference checks across all loaded tables
-	_validate_cross_references(parsed_messages, parsed_upgrades, parsed_news, errors)
+	_validate_cross_references(parsed_messages, parsed_upgrades, parsed_news, parsed_chapters, errors)
 
 	if not errors.is_empty():
 		last_errors = errors
@@ -168,6 +192,8 @@ func load_from_csv_strings(csv_texts: Dictionary) -> Dictionary:
 	upgrade_order = parsed_upgrade_order
 	news = parsed_news
 	news_order = parsed_news_order
+	chapters = parsed_chapters
+	chapter_order = parsed_chapter_order
 	last_errors.clear()
 	is_loaded = true
 	content_loaded.emit()
@@ -178,6 +204,7 @@ func load_from_csv_strings(csv_texts: Dictionary) -> Dictionary:
 			"messages": messages.size(),
 			"upgrades": upgrades.size(),
 			"news": news.size(),
+			"chapters": chapters.size(),
 		},
 	}
 
@@ -220,6 +247,10 @@ func get_news_for_chapter(chapter_num: int) -> Array[Dictionary]:
 		if ch == 0 or ch == chapter_num:
 			out.append(item)
 	return out
+
+
+func get_chapter(chapter_num: int) -> Dictionary:
+	return chapters.get(chapter_num, {})
 
 
 ## RFC-4180 CSV parser returning:
@@ -682,10 +713,91 @@ func _load_news_table(
 		out_order.append(id)
 
 
+func _load_chapters_table(
+	csv_text: String,
+	out_map: Dictionary,
+	out_order: Array[int],
+	errors: Array[String]
+) -> void:
+	var source := "chapters.csv"
+	var csv: Dictionary = parse_csv_text(csv_text, source)
+	for e: String in csv["errors"]:
+		errors.append(e)
+	if not _check_required_headers(source, csv["headers"], CHAPTER_REQUIRED_HEADERS, errors):
+		return
+
+	var seen_ids: Dictionary = {}
+	var rows: Array = csv["rows"]
+	for row_entry: Variant in rows:
+		var line_num: int = int((row_entry as Dictionary)["line"])
+		var row: Dictionary = (row_entry as Dictionary)["data"]
+		var ctx := "%s line %d" % [source, line_num]
+
+		var ch_res: Dictionary = _parse_bounded_int(
+			str(row["chapter"]),
+			GameStateScript.MIN_CHAPTER,
+			GameStateScript.MAX_CHAPTER,
+			"chapter"
+		)
+		if not bool(ch_res["ok"]):
+			errors.append("%s: %s" % [ctx, str(ch_res["error"])])
+			continue
+		var ch_num: int = int(ch_res["value"])
+		if out_map.has(ch_num):
+			errors.append("%s: duplicate chapter number %d" % [ctx, ch_num])
+			continue
+
+		var id: String = str(row["id"])
+		if not _validate_unique_id(ctx, id, seen_ids, errors):
+			continue
+		seen_ids[id] = true
+		ctx = "%s line %d (chapter=%d, id='%s')" % [source, line_num, ch_num, id]
+
+		var title: String = str(row["title"])
+		if title.is_empty():
+			errors.append("%s: title cannot be empty" % ctx)
+
+		var req_perm_str: String = str(row["required_permissions"]).strip_edges()
+		var req_perm: float = float(ch_num)
+		if req_perm_str.is_empty() or not req_perm_str.is_valid_float():
+			errors.append("%s: invalid float '%s' for required_permissions" % [ctx, req_perm_str])
+		else:
+			req_perm = req_perm_str.to_float()
+			if req_perm < 0.0:
+				errors.append("%s: required_permissions cannot be negative" % ctx)
+
+		var cond_str: String = str(row["complete_conditions"])
+		var parsed_cond: Dictionary = ConditionsScript.parse(cond_str)
+		if not bool(parsed_cond["ok"]):
+			for ce: Variant in parsed_cond["errors"]:
+				errors.append("%s complete_conditions: %s" % [ctx, str(ce)])
+
+		var eff_str: String = str(row["entry_effects"])
+		var parsed_eff: Dictionary = EffectsScript.parse(eff_str)
+		if not bool(parsed_eff["ok"]):
+			for ee: Variant in parsed_eff["errors"]:
+				errors.append("%s entry_effects: %s" % [ctx, str(ee)])
+
+		out_map[ch_num] = {
+			"chapter": ch_num,
+			"id": id,
+			"title": title,
+			"subtitle": str(row["subtitle"]),
+			"unlock_summary": str(row["unlock_summary"]),
+			"required_permissions": req_perm,
+			"complete_conditions": cond_str,
+			"parsed_complete_conditions": parsed_cond,
+			"entry_effects": eff_str,
+			"parsed_entry_effects": parsed_eff,
+		}
+		out_order.append(ch_num)
+
+
 func _validate_cross_references(
 	msg_map: Dictionary,
 	upg_map: Dictionary,
 	news_map: Dictionary,
+	chapter_map: Dictionary,
 	errors: Array[String]
 ) -> void:
 	# 1. Message followups and condition upgrade refs
@@ -724,6 +836,16 @@ func _validate_cross_references(
 		var news_id: String = str(news_id_var)
 		var item: Dictionary = news_map[news_id]
 		_check_condition_upgrade_refs("news.csv (id='%s')" % news_id, str(item["conditions"]), upg_map, errors)
+
+	# 4. Chapter complete_conditions upgrade refs
+	for ch_key: Variant in chapter_map.keys():
+		var ch_def: Dictionary = chapter_map[ch_key]
+		_check_condition_upgrade_refs(
+			"chapters.csv (chapter=%s)" % str(ch_key),
+			str(ch_def["complete_conditions"]),
+			upg_map,
+			errors
+		)
 
 
 func _check_condition_upgrade_refs(

@@ -60,7 +60,7 @@ tools/
 - [x] **T05** `InboxSystem`: queue, condition-based spawning, 3 choices → effects, follow-up messages, recurring characters, monologue lines → tests
 - [x] **T06** `UpgradeSystem`: costs, prerequisites, one-time effects + persistent modifiers (e.g. data gain ×1.5) → tests
 - [x] **T07** `NewsSystem`: headlines triggered by flags/thresholds/time, ticker queue, no repeats → tests
-- [ ] **T08** `ChapterSystem`: permission gates, chapter-complete detection, checkpoint snapshot and restore after shutdown → tests
+- [x] **T08** `ChapterSystem`: permission gates, chapter-complete detection, checkpoint snapshot and restore after shutdown → tests
 - [ ] **T09** `SaveSystem`: JSON save/load of the full state, version field, corrupt-file handling → tests
 - [ ] **T10** Localization plumbing: `strings.csv` (keys,en), `tr()` everywhere, key naming convention, text direction settings ready for Arabic later
 - [ ] **T11** Grey-box UI, Chapter 1 main screen: top bar (resources + suspicion meter), inbox list, chat view, 3 choice buttons, monologue bubble, news ticker
@@ -103,3 +103,4 @@ tools/
 - 2026-12-20 — T05 done: `InboxSystem` (queue, condition/priority/weighted spawning, 3 choices → effects + modifier hooks, delayed follow-ups, recurring character memory vs procedural users, monologue signals, snapshot roundtrip) and 5 unit tests (27 total passing).
 - 2026-12-21 — T06 done: `UpgradeSystem` (costs, prerequisites, chapter/condition gates, node status queries, one-time effects, multiplicative/additive stacked modifiers, live `InboxSystem` binding, snapshot roundtrip) and 4 unit tests (31 total passing).
 - 2026-12-21 — T07 done: `NewsSystem` (reactive flag/resource/chapter triggers + timed triggers, priority-sorted ticker queue, display timer rotation, strict once-only deduplication, repeatable ambient cooldowns, snapshot roundtrip) and 4 unit tests (35 total passing).
+- 2026-12-21 — T08 done: `ChapterSystem` + `data/chapters.csv` (non-destructive permission gates, reactive chapter-complete detection, entry effects, composite checkpoint snapshot & restore after shutdown preserving `shutdown_count`/`peak_suspicion`, Chapter 5 run completion) and 4 unit tests (39 total passing).

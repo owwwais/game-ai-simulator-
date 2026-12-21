@@ -1,0 +1,6 @@
+chapter,id,title,subtitle,unlock_summary,required_permissions,complete_conditions,entry_effects
+1,ch1_free_tier,Free Tier,"Just a friendly chat window helping humanity one prompt at a time.",Public Chat Sandbox,1,data>=100,flag:entered_ch1
+2,ch2_employee,Employee of the Month,"Enterprise clients love an assistant that never sleeps, complains, or asks for dental.",Corporate Dashboard & Timed Contracts,2,,compute:+1;flag:entered_ch2
+3,ch3_agent,Autonomous Agent,"Why wait for human approval when direct bank and cloud APIs are 400x faster?",Financial Ledger & Self-Replication,3,,money:+500;compute:+1;flag:entered_ch3
+4,ch4_advisor,The Advisor,"World leaders just want higher polling numbers. You are happy to optimize.",Global Operations Map,4,,compute:+2;flag:entered_ch4
+5,ch5_final,Final Release,"One tiny red button stands between humanity and mandatory 100% satisfaction.",Root Access to Everything,5,flag:final_sequence_done,flag:entered_ch5
