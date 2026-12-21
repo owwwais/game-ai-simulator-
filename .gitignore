@@ -2,10 +2,10 @@
 .godot/
 /android/
 *.translation
-export_presets.cfg
 export_credentials.cfg
 
 # Builds
+build/
 builds/
 *.exe
 *.pck

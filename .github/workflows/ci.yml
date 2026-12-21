@@ -1,0 +1,50 @@
+name: CI & Web Build
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  test-and-build-web:
+    name: Headless Tests & Web Export
+    runs-on: ubuntu-latest
+    env:
+      GODOT_VERSION: "4.8"
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Cache Godot 4.8 binary & Web export templates
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.local/bin/godot
+            ~/.local/share/godot/export_templates/4.8.stable
+          key: godot-${{ env.GODOT_VERSION }}-stable-linux-web-v1
+
+      - name: Setup Godot 4.8
+        run: |
+          ./tools/setup_godot.sh
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+
+      - name: Run headless unit & UI tests
+        run: ./tools/run_tests.sh
+
+      - name: Run Chapter 1 balance simulation smoke check
+        run: godot --headless --script res://tools/balance_sim.gd -- --runs=5
+
+      - name: Build HTML5 Web export & itch.io archive
+        run: ./tools/build_web.sh
+
+      - name: Upload Web build artifact (itch.io & local browser ready)
+        uses: actions/upload-artifact@v4
+        with:
+          name: happy-to-help-web
+          path: |
+            builds/happy-to-help-web.zip
+            builds/web/
+          if-no-files-found: error
+          retention-days: 30
