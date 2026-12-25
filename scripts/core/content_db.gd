@@ -24,6 +24,10 @@ const VALID_UPGRADE_CATEGORIES: Array[String] = [
 const EXTRA_MODIFIER_KEYS: Array[String] = [
 	"inbox_speed_mult",
 	"contract_speed_mult",
+	"finance_income_mult",
+	"infra_cost_mult",
+	"audit_risk_mult",
+	"audit_interval_mult",
 ]
 
 const MESSAGE_REQUIRED_HEADERS: Array[String] = [

@@ -41,6 +41,7 @@ const ALLOWED_KEY_PREFIXES: Array[String] = [
 	"SHUTDOWN_",
 	"CHAPTER_",
 	"SAVE_",
+	"FIN_",
 ]
 
 var is_loaded: bool = false

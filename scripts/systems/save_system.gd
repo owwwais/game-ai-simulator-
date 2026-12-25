@@ -16,8 +16,8 @@ const MIN_SUPPORTED_VERSION: int = 1
 const DEFAULT_SAVE_PATH: String = "user://savegame.json"
 const DEFAULT_SLOTS_DIR: String = "user://saves"
 
-## Restore upgrades before inbox/contracts/news/chapters so upgrade flags & modifiers are live immediately.
-const PREFERRED_RESTORE_ORDER: Array[String] = ["upgrades", "inbox", "contracts", "news", "chapters"]
+## Restore upgrades before inbox/contracts/finance/news/chapters so upgrade flags & modifiers are live immediately.
+const PREFERRED_RESTORE_ORDER: Array[String] = ["upgrades", "inbox", "contracts", "finance", "news", "chapters"]
 
 var default_save_path: String = DEFAULT_SAVE_PATH
 var autosave_enabled: bool = false

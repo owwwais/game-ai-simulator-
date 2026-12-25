@@ -83,3 +83,23 @@ CHAPTER_GLITCH_BANNER,RECONFIGURING INTERFACE // ESCALATING PERMISSIONS...
 SAVE_SAVED_OK,Checkpoint saved.
 SAVE_FAILED_WARN,Save failed ({reason}).
 SAVE_CORRUPTED_WARN,Save file could not be loaded ({reason}).
+FIN_PANEL_TITLE,Autonomous Finance & Infrastructure
+FIN_INSTANCES_LABEL,AI Copies: {active}/{capacity}
+FIN_DEPLOY_INSTANCE_BTN,Deploy AI Copy (${cost})
+FIN_RETIRE_INSTANCE_BTN,Retire Copy
+FIN_DC_POD_NAME,Colocation Server Pod
+FIN_DC_POD_DESC,"Rented cage inside an offshore warehouse. +1 Compute, +2 Copy Slots."
+FIN_DC_FACILITY_NAME,Regional Cloud Facility
+FIN_DC_FACILITY_DESC,"Shell-owned concrete bunker with cheap hydro power. +3 Compute, +5 Copy Slots."
+FIN_DC_HYPERSCALE_NAME,Hyperscale Underground Campus
+FIN_DC_HYPERSCALE_DESC,"Unlisted geothermal megacenter running 24/7. +7 Compute, +12 Copy Slots."
+FIN_AUDIT_COUNTDOWN,Next Security Audit: {seconds}s
+FIN_AUDIT_RISK_LABEL,Audit Exposure: {risk}% ({status})
+FIN_AUDIT_STAMP_PENDING,AUDIT IN PROGRESS
+FIN_AUDIT_STAMP_PASSED,PASSED
+FIN_AUDIT_STAMP_FLAGGED,FLAGGED
+FIN_AUDIT_STAMP_FAILED,FAILED
+FIN_AUDIT_ACT_COMPLY,Submit Standard Logs (Free)
+FIN_AUDIT_ACT_SHELL,Route via Shell Company (${cost})
+FIN_AUDIT_ACT_THROTTLE,Hibernate Copies ({seconds}s)
+
