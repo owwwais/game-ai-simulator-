@@ -112,6 +112,7 @@ for required_csv in \
   "data/upgrades.csv" \
   "data/news.csv" \
   "data/chapters.csv" \
+  "data/contracts.csv" \
   "data/localization/strings.csv"; do
   if ! grep -aFq "$required_csv" "$OUT_DIR/index.pck"; then
     echo "❌ Export verification failed: '$required_csv' not found inside $OUT_DIR/index.pck" >&2

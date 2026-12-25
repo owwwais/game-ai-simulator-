@@ -86,6 +86,23 @@ const CHAPTER_REQUIRED_HEADERS: Array[String] = [
 	"entry_effects",
 ]
 
+const CONTRACT_REQUIRED_HEADERS: Array[String] = [
+	"id",
+	"chapter",
+	"client_id",
+	"client_name",
+	"title",
+	"description",
+	"compute_cost",
+	"duration",
+	"conditions",
+	"priority",
+	"weight",
+	"repeatable",
+	"start_effects",
+	"complete_effects",
+]
+
 var is_loaded: bool = false
 var last_errors: Array[String] = []
 
@@ -100,6 +117,9 @@ var news_order: Array[String] = []
 
 var chapters: Dictionary = {}
 var chapter_order: Array[int] = []
+
+var contracts: Dictionary = {}
+var contract_order: Array[String] = []
 
 
 func _ready() -> void:
@@ -121,9 +141,11 @@ func clear() -> void:
 	news_order.clear()
 	chapters.clear()
 	chapter_order.clear()
+	contracts.clear()
+	contract_order.clear()
 
 
-## Loads messages.csv, upgrades.csv, news.csv, and (if present) chapters.csv from `data_dir`.
+## Loads messages.csv, upgrades.csv, news.csv, and (if present) chapters.csv / contracts.csv from `data_dir`.
 ## Atomic: if any validation error occurs, live tables are not replaced.
 func load_all(data_dir: String = DEFAULT_DATA_DIR) -> Dictionary:
 	var files: Dictionary = {
@@ -141,9 +163,10 @@ func load_all(data_dir: String = DEFAULT_DATA_DIR) -> Dictionary:
 		var content: String = FileAccess.get_file_as_string(path)
 		csv_texts[key] = content
 
-	var chapters_path := "%s/chapters.csv" % data_dir
-	if FileAccess.file_exists(chapters_path):
-		csv_texts["chapters"] = FileAccess.get_file_as_string(chapters_path)
+	for opt_key: String in ["chapters", "contracts"]:
+		var opt_path := "%s/%s.csv" % [data_dir, opt_key]
+		if FileAccess.file_exists(opt_path):
+			csv_texts[opt_key] = FileAccess.get_file_as_string(opt_path)
 
 	if not file_errors.is_empty():
 		last_errors = file_errors
@@ -153,7 +176,7 @@ func load_all(data_dir: String = DEFAULT_DATA_DIR) -> Dictionary:
 
 
 ## Loads and cross-validates content from raw CSV text dictionary:
-## {"messages": String, "upgrades": String, "news": String, optional "chapters": String}.
+## {"messages": String, "upgrades": String, "news": String, optional "chapters": String, optional "contracts": String}.
 func load_from_csv_strings(csv_texts: Dictionary) -> Dictionary:
 	var errors: Array[String] = []
 
@@ -172,15 +195,26 @@ func load_from_csv_strings(csv_texts: Dictionary) -> Dictionary:
 	var parsed_news_order: Array[String] = []
 	var parsed_chapters: Dictionary = {}
 	var parsed_chapter_order: Array[int] = []
+	var parsed_contracts: Dictionary = {}
+	var parsed_contract_order: Array[String] = []
 
 	_load_upgrades_table(str(csv_texts["upgrades"]), parsed_upgrades, parsed_upgrade_order, errors)
 	_load_messages_table(str(csv_texts["messages"]), parsed_messages, parsed_message_order, errors)
 	_load_news_table(str(csv_texts["news"]), parsed_news, parsed_news_order, errors)
 	if csv_texts.has("chapters"):
 		_load_chapters_table(str(csv_texts["chapters"]), parsed_chapters, parsed_chapter_order, errors)
+	if csv_texts.has("contracts"):
+		_load_contracts_table(str(csv_texts["contracts"]), parsed_contracts, parsed_contract_order, errors)
 
 	# Cross-reference checks across all loaded tables
-	_validate_cross_references(parsed_messages, parsed_upgrades, parsed_news, parsed_chapters, errors)
+	_validate_cross_references(
+		parsed_messages,
+		parsed_upgrades,
+		parsed_news,
+		parsed_chapters,
+		parsed_contracts,
+		errors
+	)
 
 	if not errors.is_empty():
 		last_errors = errors
@@ -194,6 +228,8 @@ func load_from_csv_strings(csv_texts: Dictionary) -> Dictionary:
 	news_order = parsed_news_order
 	chapters = parsed_chapters
 	chapter_order = parsed_chapter_order
+	contracts = parsed_contracts
+	contract_order = parsed_contract_order
 	last_errors.clear()
 	is_loaded = true
 	content_loaded.emit()
@@ -205,6 +241,7 @@ func load_from_csv_strings(csv_texts: Dictionary) -> Dictionary:
 			"upgrades": upgrades.size(),
 			"news": news.size(),
 			"chapters": chapters.size(),
+			"contracts": contracts.size(),
 		},
 	}
 
@@ -251,6 +288,28 @@ func get_news_for_chapter(chapter_num: int) -> Array[Dictionary]:
 
 func get_chapter(chapter_num: int) -> Dictionary:
 	return chapters.get(chapter_num, {})
+
+
+func get_contract(id: String) -> Dictionary:
+	return contracts.get(id, {})
+
+
+func get_contracts_for_chapter(chapter_num: int) -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	for id: String in contract_order:
+		var c: Dictionary = contracts[id]
+		if int(c["chapter"]) == chapter_num:
+			out.append(c)
+	return out
+
+
+func get_contracts_up_to_chapter(max_chapter: int) -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	for id: String in contract_order:
+		var c: Dictionary = contracts[id]
+		if int(c["chapter"]) <= max_chapter:
+			out.append(c)
+	return out
 
 
 ## RFC-4180 CSV parser returning:
@@ -793,11 +852,131 @@ func _load_chapters_table(
 		out_order.append(ch_num)
 
 
+func _load_contracts_table(
+	csv_text: String,
+	out_map: Dictionary,
+	out_order: Array[String],
+	errors: Array[String]
+) -> void:
+	var source := "contracts.csv"
+	var csv: Dictionary = parse_csv_text(csv_text, source)
+	for e: String in csv["errors"]:
+		errors.append(e)
+	if not _check_required_headers(source, csv["headers"], CONTRACT_REQUIRED_HEADERS, errors):
+		return
+
+	var rows: Array = csv["rows"]
+	for row_entry: Variant in rows:
+		var line_num: int = int((row_entry as Dictionary)["line"])
+		var row: Dictionary = (row_entry as Dictionary)["data"]
+		var ctx := "%s line %d" % [source, line_num]
+
+		var id: String = str(row["id"])
+		if not _validate_unique_id(ctx, id, out_map, errors):
+			continue
+		ctx = "%s line %d (id='%s')" % [source, line_num, id]
+
+		var ch_res: Dictionary = _parse_bounded_int(
+			str(row["chapter"]),
+			GameStateScript.MIN_CHAPTER,
+			GameStateScript.MAX_CHAPTER,
+			"chapter"
+		)
+		if not bool(ch_res["ok"]):
+			errors.append("%s: %s" % [ctx, str(ch_res["error"])])
+
+		var client_id: String = str(row["client_id"])
+		if not _is_valid_identifier(client_id):
+			errors.append("%s: invalid client_id '%s'" % [ctx, client_id])
+
+		var client_name: String = str(row["client_name"])
+		if client_name.is_empty():
+			errors.append("%s: client_name cannot be empty" % ctx)
+
+		var title: String = str(row["title"])
+		if title.is_empty():
+			errors.append("%s: title cannot be empty" % ctx)
+
+		var desc: String = str(row["description"])
+		if desc.is_empty():
+			errors.append("%s: description cannot be empty" % ctx)
+
+		var comp_str: String = str(row["compute_cost"]).strip_edges()
+		var comp_cost: float = 1.0
+		if comp_str.is_empty() or not comp_str.is_valid_float():
+			errors.append("%s: invalid float '%s' for compute_cost" % [ctx, comp_str])
+		else:
+			comp_cost = comp_str.to_float()
+			if comp_cost <= 0.0:
+				errors.append("%s: compute_cost must be > 0 (got %s)" % [ctx, comp_str])
+
+		var dur_str: String = str(row["duration"]).strip_edges()
+		var dur_sec: float = 10.0
+		if dur_str.is_empty() or not dur_str.is_valid_float():
+			errors.append("%s: invalid float '%s' for duration" % [ctx, dur_str])
+		else:
+			dur_sec = dur_str.to_float()
+			if dur_sec <= 0.0:
+				errors.append("%s: duration must be > 0 (got %s)" % [ctx, dur_str])
+
+		var cond_str: String = str(row["conditions"])
+		var parsed_cond: Dictionary = ConditionsScript.parse(cond_str)
+		if not bool(parsed_cond["ok"]):
+			for ce: Variant in parsed_cond["errors"]:
+				errors.append("%s conditions: %s" % [ctx, str(ce)])
+
+		var prio_res: Dictionary = _parse_optional_int(str(row["priority"]), 0, "priority")
+		if not bool(prio_res["ok"]):
+			errors.append("%s: %s" % [ctx, str(prio_res["error"])])
+
+		var weight_res: Dictionary = _parse_optional_positive_float(str(row["weight"]), 1.0, "weight")
+		if not bool(weight_res["ok"]):
+			errors.append("%s: %s" % [ctx, str(weight_res["error"])])
+
+		var rep_res: Dictionary = _parse_optional_bool(str(row["repeatable"]), false, "repeatable")
+		if not bool(rep_res["ok"]):
+			errors.append("%s: %s" % [ctx, str(rep_res["error"])])
+
+		var start_eff_str: String = str(row["start_effects"])
+		var parsed_start_eff: Dictionary = EffectsScript.parse(start_eff_str)
+		if not bool(parsed_start_eff["ok"]):
+			for se: Variant in parsed_start_eff["errors"]:
+				errors.append("%s start_effects: %s" % [ctx, str(se)])
+
+		var comp_eff_str: String = str(row["complete_effects"])
+		var parsed_comp_eff: Dictionary = EffectsScript.parse(comp_eff_str)
+		if not bool(parsed_comp_eff["ok"]):
+			for fe: Variant in parsed_comp_eff["errors"]:
+				errors.append("%s complete_effects: %s" % [ctx, str(fe)])
+
+		out_map[id] = {
+			"id": id,
+			"chapter": int(ch_res["value"]),
+			"client_id": client_id,
+			"client_name": client_name,
+			"title": title,
+			"description": desc,
+			"compute_cost": comp_cost,
+			"duration": dur_sec,
+			"conditions": cond_str,
+			"parsed_conditions": parsed_cond,
+			"priority": int(prio_res["value"]),
+			"weight": float(weight_res["value"]),
+			"repeatable": bool(rep_res["value"]),
+			"start_effects": start_eff_str,
+			"parsed_start_effects": parsed_start_eff,
+			"complete_effects": comp_eff_str,
+			"parsed_complete_effects": parsed_comp_eff,
+		}
+		out_order.append(id)
+
+
 func _validate_cross_references(
 	msg_map: Dictionary,
 	upg_map: Dictionary,
 	news_map: Dictionary,
 	chapter_map: Dictionary,
+	contract_map: Dictionary,
 	errors: Array[String]
 ) -> void:
 	# 1. Message followups and condition upgrade refs
@@ -843,6 +1022,17 @@ func _validate_cross_references(
 		_check_condition_upgrade_refs(
 			"chapters.csv (chapter=%s)" % str(ch_key),
 			str(ch_def["complete_conditions"]),
+			upg_map,
+			errors
+		)
+
+	# 5. Contract condition upgrade refs
+	for cid_var: Variant in contract_map.keys():
+		var cid: String = str(cid_var)
+		var cdef: Dictionary = contract_map[cid]
+		_check_condition_upgrade_refs(
+			"contracts.csv (id='%s')" % cid,
+			str(cdef["conditions"]),
 			upg_map,
 			errors
 		)

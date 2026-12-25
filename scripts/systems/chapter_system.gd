@@ -15,8 +15,8 @@ const GameStateScript := preload("res://scripts/core/game_state.gd")
 const EffectsScript := preload("res://scripts/core/effects.gd")
 const ConditionsScript := preload("res://scripts/core/conditions.gd")
 
-## Deterministic restoration priority so UpgradeSystem flags/modifiers restore before Inbox/News.
-const PREFERRED_RESTORE_ORDER: Array[String] = ["upgrades", "inbox", "news"]
+## Deterministic restoration priority so UpgradeSystem flags/modifiers restore before Inbox/Contracts/News.
+const PREFERRED_RESTORE_ORDER: Array[String] = ["upgrades", "inbox", "contracts", "news"]
 
 var auto_advance: bool = false
 

@@ -71,7 +71,7 @@ tools/
 
 ## Milestone 2 — Systems for Chapters 2–5
 - [x] **T16** Chapter UI theme switching (theme resource per chapter) + transition sequence (glitch → chapter card → new UI)
-- [ ] **T17** `ContractSystem` (Chapter 2): timed corporate contracts, compute as the concurrency limit → tests
+- [x] **T17** `ContractSystem` (Chapter 2): timed corporate contracts, compute as the concurrency limit → tests
 - [ ] **T18** `FinanceSystem` (Chapter 3): money, AI instances (copies), data centers, periodic security audits → tests
 - [ ] **T19** `MapSystem` (Chapter 4): fictional regions, influence/control, rival AI "Nexus", journalist investigation meter → tests
 - [ ] **T20** Chapter 5 final sequence: confrontation with the shutdown button, final choices → tests
@@ -112,3 +112,4 @@ tools/
 - 2026-12-21 — T14 done: Headless strategy & economy simulator `tools/balance_sim.gd` (Monte Carlo seeded batches across `honest` / `flatter` / `harvest` / `mixed`, CLI flags + ASCII table & `--json` output, completion/shutdown rates, per-chapter split durations, optional checkpoint retries ready for T29; Ch1 20-run baseline: `honest` 27.4m/0% shutdown, `flatter` 21.2m/0% shutdown, `harvest` 4.3m survival/100% shutdown, `mixed` 14.9m/0% shutdown) and 3 unit tests (60 total passing).
 - 2026-12-21 — T15 done (**Milestone 1 complete**): Web export preset (`export_presets.cfg`, single-threaded GL Compatibility for itch.io & GitHub Pages with `*.csv` packing and `tests/*`/`tools/*` exclusion), `tools/build_web.sh` (auto-installs Web templates, exports `builds/web/` + itch.io-ready `builds/happy-to-help-web.zip`, verifies embedded CSVs, supports `--pack-only`), `.github/workflows/ci.yml` (runs headless tests, balance sim check, and uploads Web build artifact), and 3 unit tests (63 total passing). Ready for owner playtest.
 - 2026-12-21 — T16 done: Per-chapter Godot `Theme` resources (`assets/themes/theme_ch1.tres`..`theme_ch5.tres` + `scripts/ui/chapter_themes.gd` & `tools/generate_themes.gd` matching the 5 visual eras in `art_sketchboard.md` §1), `ChapterTransition` (`scenes/chapter_transition.tscn`, `scripts/ui/chapter_transition.gd`: `glitch → chapter card → new themed UI`), dynamic `apply_chapter_theme` across `Chapter1Screen`, `UpgradePanel`, `ChapterCard`, `PauseMenu`, and `MainController`, and 3 unit tests (66 total passing).
+- 2026-12-21 — T17 done: `ContractSystem` (`scripts/systems/contract_system.gd`) + `ContentDB` `data/contracts.csv` loader & schema validator (Chapter 2+ offer board, `compute` as reserved concurrent capacity released on completion/cancel, `contract_speed_mult` & overloaded-compute scaling, repeatable vs one-shot contracts, `MainController`/`ChapterSystem`/`SaveSystem` wiring) and 5 unit tests (71 total passing).

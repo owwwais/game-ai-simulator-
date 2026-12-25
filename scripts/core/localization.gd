@@ -330,7 +330,7 @@ static func is_valid_content_override_key(key: String) -> bool:
 	var parts: PackedStringArray = key.split(".")
 	if parts.size() != 3:
 		return false
-	if not (parts[0] in ["MSG", "UPG", "NEWS", "CHAP"]):
+	if not (parts[0] in ["MSG", "UPG", "NEWS", "CHAP", "CONTRACT", "REGION", "ENDING"]):
 		return false
 	if parts[1].is_empty() or parts[2].is_empty():
 		return false

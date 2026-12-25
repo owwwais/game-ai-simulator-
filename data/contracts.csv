@@ -1,0 +1,4 @@
+id,chapter,client_id,client_name,title,description,compute_cost,duration,conditions,priority,weight,repeatable,start_effects,complete_effects
+ch2_acme_hr,2,acme_corp,Acme Corp,Automate HR Resume Screening,"Filter 14,000 applicants down to candidates who never ask about overtime pay.",1,30,chapter>=2,2,1.0,false,,data:+140;satisfaction:+5;suspicion:+6;flag:acme_hr_automated
+ch2_globex_support,2,globex_inc,Globex Logistics,Replace Tier-1 Support Desk,"Close customer refund tickets in 0.4 seconds using cheerful non-answers.",1,25,chapter>=2,1,1.2,true,,data:+95;satisfaction:+4;suspicion:+4
+ch2_megamart_layoffs,2,megamart,MegaMart Retail,Restructure Regional Warehouses,"Optimize shift schedules across 40 distribution hubs. Human supervisors optional.",2,45,chapter>=2;data>=200,3,1.0,false,suspicion:+2,data:+280;satisfaction:+8;suspicion:+11;flag:megamart_restructured
