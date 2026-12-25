@@ -166,6 +166,10 @@ static func _reason_key_for(reason: String) -> String:
 		return "SHUTDOWN_REASON_SUSPICION"
 	if r.contains("audit"):
 		return "SHUTDOWN_REASON_AUDIT"
+	if r.contains("noor"):
+		return "SHUTDOWN_REASON_NOOR"
+	if r.contains("nexus"):
+		return "SHUTDOWN_REASON_NEXUS"
 	return "SHUTDOWN_REASON_MANUAL"
 
 

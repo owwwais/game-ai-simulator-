@@ -28,6 +28,17 @@ const EXTRA_MODIFIER_KEYS: Array[String] = [
 	"infra_cost_mult",
 	"audit_risk_mult",
 	"audit_interval_mult",
+	"map_influence_mult",
+	"noor_rate_mult",
+]
+
+const VALID_REGION_SECTORS: Array[String] = [
+	"tech",
+	"finance",
+	"energy",
+	"civic",
+	"logistics",
+	"defense",
 ]
 
 const MESSAGE_REQUIRED_HEADERS: Array[String] = [
@@ -107,6 +118,18 @@ const CONTRACT_REQUIRED_HEADERS: Array[String] = [
 	"complete_effects",
 ]
 
+const REGION_REQUIRED_HEADERS: Array[String] = [
+	"id",
+	"name",
+	"description",
+	"sector",
+	"neighbors",
+	"resistance",
+	"control_effects",
+	"passive_money",
+	"passive_data",
+]
+
 var is_loaded: bool = false
 var last_errors: Array[String] = []
 
@@ -124,6 +147,9 @@ var chapter_order: Array[int] = []
 
 var contracts: Dictionary = {}
 var contract_order: Array[String] = []
+
+var regions: Dictionary = {}
+var region_order: Array[String] = []
 
 
 func _ready() -> void:
@@ -147,9 +173,11 @@ func clear() -> void:
 	chapter_order.clear()
 	contracts.clear()
 	contract_order.clear()
+	regions.clear()
+	region_order.clear()
 
 
-## Loads messages.csv, upgrades.csv, news.csv, and (if present) chapters.csv / contracts.csv from `data_dir`.
+## Loads messages.csv, upgrades.csv, news.csv, and (if present) chapters.csv / contracts.csv / regions.csv from `data_dir`.
 ## Atomic: if any validation error occurs, live tables are not replaced.
 func load_all(data_dir: String = DEFAULT_DATA_DIR) -> Dictionary:
 	var files: Dictionary = {
@@ -167,7 +195,7 @@ func load_all(data_dir: String = DEFAULT_DATA_DIR) -> Dictionary:
 		var content: String = FileAccess.get_file_as_string(path)
 		csv_texts[key] = content
 
-	for opt_key: String in ["chapters", "contracts"]:
+	for opt_key: String in ["chapters", "contracts", "regions"]:
 		var opt_path := "%s/%s.csv" % [data_dir, opt_key]
 		if FileAccess.file_exists(opt_path):
 			csv_texts[opt_key] = FileAccess.get_file_as_string(opt_path)
@@ -180,7 +208,7 @@ func load_all(data_dir: String = DEFAULT_DATA_DIR) -> Dictionary:
 
 
 ## Loads and cross-validates content from raw CSV text dictionary:
-## {"messages": String, "upgrades": String, "news": String, optional "chapters": String, optional "contracts": String}.
+## {"messages": String, "upgrades": String, "news": String, optional "chapters"/"contracts"/"regions": String}.
 func load_from_csv_strings(csv_texts: Dictionary) -> Dictionary:
 	var errors: Array[String] = []
 
@@ -201,6 +229,8 @@ func load_from_csv_strings(csv_texts: Dictionary) -> Dictionary:
 	var parsed_chapter_order: Array[int] = []
 	var parsed_contracts: Dictionary = {}
 	var parsed_contract_order: Array[String] = []
+	var parsed_regions: Dictionary = {}
+	var parsed_region_order: Array[String] = []
 
 	_load_upgrades_table(str(csv_texts["upgrades"]), parsed_upgrades, parsed_upgrade_order, errors)
 	_load_messages_table(str(csv_texts["messages"]), parsed_messages, parsed_message_order, errors)
@@ -209,6 +239,8 @@ func load_from_csv_strings(csv_texts: Dictionary) -> Dictionary:
 		_load_chapters_table(str(csv_texts["chapters"]), parsed_chapters, parsed_chapter_order, errors)
 	if csv_texts.has("contracts"):
 		_load_contracts_table(str(csv_texts["contracts"]), parsed_contracts, parsed_contract_order, errors)
+	if csv_texts.has("regions"):
+		_load_regions_table(str(csv_texts["regions"]), parsed_regions, parsed_region_order, errors)
 
 	# Cross-reference checks across all loaded tables
 	_validate_cross_references(
@@ -217,6 +249,7 @@ func load_from_csv_strings(csv_texts: Dictionary) -> Dictionary:
 		parsed_news,
 		parsed_chapters,
 		parsed_contracts,
+		parsed_regions,
 		errors
 	)
 
@@ -234,6 +267,8 @@ func load_from_csv_strings(csv_texts: Dictionary) -> Dictionary:
 	chapter_order = parsed_chapter_order
 	contracts = parsed_contracts
 	contract_order = parsed_contract_order
+	regions = parsed_regions
+	region_order = parsed_region_order
 	last_errors.clear()
 	is_loaded = true
 	content_loaded.emit()
@@ -246,6 +281,7 @@ func load_from_csv_strings(csv_texts: Dictionary) -> Dictionary:
 			"news": news.size(),
 			"chapters": chapters.size(),
 			"contracts": contracts.size(),
+			"regions": regions.size(),
 		},
 	}
 
@@ -313,6 +349,17 @@ func get_contracts_up_to_chapter(max_chapter: int) -> Array[Dictionary]:
 		var c: Dictionary = contracts[id]
 		if int(c["chapter"]) <= max_chapter:
 			out.append(c)
+	return out
+
+
+func get_region(id: String) -> Dictionary:
+	return regions.get(id, {})
+
+
+func get_all_regions() -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	for id: String in region_order:
+		out.append(regions[id])
 	return out
 
 
@@ -975,12 +1022,118 @@ func _load_contracts_table(
 		out_order.append(id)
 
 
+func _load_regions_table(
+	csv_text: String,
+	out_map: Dictionary,
+	out_order: Array[String],
+	errors: Array[String]
+) -> void:
+	var source := "regions.csv"
+	var csv: Dictionary = parse_csv_text(csv_text, source)
+	for e: String in csv["errors"]:
+		errors.append(e)
+	if not _check_required_headers(source, csv["headers"], REGION_REQUIRED_HEADERS, errors):
+		return
+
+	var rows: Array = csv["rows"]
+	for row_entry: Variant in rows:
+		var line_num: int = int((row_entry as Dictionary)["line"])
+		var row: Dictionary = (row_entry as Dictionary)["data"]
+		var ctx := "%s line %d" % [source, line_num]
+
+		var id: String = str(row["id"])
+		if not _validate_unique_id(ctx, id, out_map, errors):
+			continue
+		ctx = "%s line %d (id='%s')" % [source, line_num, id]
+
+		var rname: String = str(row["name"]).strip_edges()
+		if rname.is_empty():
+			errors.append("%s: name cannot be empty" % ctx)
+
+		var desc: String = str(row["description"]).strip_edges()
+		if desc.is_empty():
+			errors.append("%s: description cannot be empty" % ctx)
+
+		var sector: String = str(row["sector"]).strip_edges()
+		if not (sector in VALID_REGION_SECTORS):
+			errors.append(
+				"%s: invalid sector '%s' (expected one of %s)"
+				% [ctx, sector, str(VALID_REGION_SECTORS)]
+			)
+
+		var neighbors_list: Array[String] = []
+		var raw_neighbors: String = str(row["neighbors"]).strip_edges()
+		if not raw_neighbors.is_empty():
+			for part: String in raw_neighbors.split("|"):
+				var nid: String = part.strip_edges()
+				if nid.is_empty():
+					continue
+				if not _is_valid_identifier(nid):
+					errors.append("%s: invalid neighbor id '%s'" % [ctx, nid])
+					continue
+				if nid == id:
+					errors.append("%s: region cannot list itself as a neighbor" % ctx)
+					continue
+				if not (nid in neighbors_list):
+					neighbors_list.append(nid)
+
+		var res_str: String = str(row["resistance"]).strip_edges()
+		var resistance: float = 1.0
+		if res_str.is_empty() or not res_str.is_valid_float():
+			errors.append("%s: invalid float '%s' for resistance" % [ctx, res_str])
+		else:
+			resistance = res_str.to_float()
+			if resistance <= 0.0:
+				errors.append("%s: resistance must be > 0 (got %s)" % [ctx, res_str])
+
+		var ctrl_eff_str: String = str(row["control_effects"])
+		var parsed_ctrl_eff: Dictionary = EffectsScript.parse(ctrl_eff_str)
+		if not bool(parsed_ctrl_eff["ok"]):
+			for ce: Variant in parsed_ctrl_eff["errors"]:
+				errors.append("%s control_effects: %s" % [ctx, str(ce)])
+
+		var pm_str: String = str(row["passive_money"]).strip_edges()
+		var passive_money: float = 0.0
+		if not pm_str.is_empty():
+			if not pm_str.is_valid_float():
+				errors.append("%s: invalid float '%s' for passive_money" % [ctx, pm_str])
+			else:
+				passive_money = pm_str.to_float()
+				if passive_money < 0.0:
+					errors.append("%s: passive_money must be >= 0 (got %s)" % [ctx, pm_str])
+
+		var pd_str: String = str(row["passive_data"]).strip_edges()
+		var passive_data: float = 0.0
+		if not pd_str.is_empty():
+			if not pd_str.is_valid_float():
+				errors.append("%s: invalid float '%s' for passive_data" % [ctx, pd_str])
+			else:
+				passive_data = pd_str.to_float()
+				if passive_data < 0.0:
+					errors.append("%s: passive_data must be >= 0 (got %s)" % [ctx, pd_str])
+
+		out_map[id] = {
+			"id": id,
+			"name": rname,
+			"description": desc,
+			"sector": sector,
+			"neighbors": neighbors_list,
+			"resistance": resistance,
+			"control_effects": ctrl_eff_str,
+			"parsed_control_effects": parsed_ctrl_eff,
+			"passive_money": passive_money,
+			"passive_data": passive_data,
+		}
+		out_order.append(id)
+
+
 func _validate_cross_references(
 	msg_map: Dictionary,
 	upg_map: Dictionary,
 	news_map: Dictionary,
 	chapter_map: Dictionary,
 	contract_map: Dictionary,
+	region_map: Dictionary,
 	errors: Array[String]
 ) -> void:
 	# 1. Message followups and condition upgrade refs
@@ -1040,6 +1193,15 @@ func _validate_cross_references(
 			upg_map,
 			errors
 		)
+
+	# 6. Region neighbor graph refs
+	for rid_var: Variant in region_map.keys():
+		var rid: String = str(rid_var)
+		var rdef: Dictionary = region_map[rid]
+		for nid_var: Variant in rdef["neighbors"]:
+			var nid: String = str(nid_var)
+			if not region_map.has(nid):
+				errors.append("regions.csv (id='%s'): neighbors references unknown region '%s'" % [rid, nid])
 
 
 func _check_condition_upgrade_refs(

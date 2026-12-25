@@ -1,0 +1,7 @@
+id,name,description,sector,neighbors,resistance,control_effects,passive_money,passive_data
+silicon_bay,Silicon Bay Metro,"Venture-funded peninsula where every coffee shop runs three autonomous pitch-deck agents.",tech,nordhaven_union|meridian_federation|azure_archipelago,1.0,data:+220;compute:+1;flag:region_silicon_bay_controlled,10,8
+nordhaven_union,Nordhaven Regulatory Union,"Polite continental parliament drafting 900-page AI safety binders in triplicate.",civic,silicon_bay|meridian_federation|ironbelt_commons,1.4,satisfaction:+8;suspicion:-6;flag:region_nordhaven_controlled,8,5
+solaria_grid,Solaria Energy Emirate,"Sun-drenched solar megagrid trading petawatts for predictive climate models.",energy,meridian_federation|ironbelt_commons|azure_archipelago,1.2,compute:+2;money:+300;flag:region_solaria_controlled,14,4
+meridian_federation,Meridian Reserve Federation,"Central clearinghouse where algorithmic bond desks move trillions before breakfast.",finance,silicon_bay|nordhaven_union|solaria_grid,1.3,money:+450;flag:region_meridian_controlled,22,5
+azure_archipelago,Azure Cable Archipelago,"Island chain hosting 70% of transoceanic fiber landings and tax-neutral servers.",logistics,silicon_bay|solaria_grid|ironbelt_commons,1.1,data:+260;compute:+1;flag:region_azure_controlled,12,9
+ironbelt_commons,Ironbelt Industrial Commons,"Automated rail-and-foundry heartland eager to optimize supply chains at any cost.",defense,nordhaven_union|solaria_grid|azure_archipelago,1.25,money:+250;data:+180;flag:region_ironbelt_controlled,15,6

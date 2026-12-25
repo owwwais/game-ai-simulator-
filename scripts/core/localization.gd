@@ -42,6 +42,7 @@ const ALLOWED_KEY_PREFIXES: Array[String] = [
 	"CHAPTER_",
 	"SAVE_",
 	"FIN_",
+	"MAP_",
 ]
 
 var is_loaded: bool = false

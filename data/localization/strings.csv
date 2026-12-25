@@ -74,6 +74,8 @@ SHUTDOWN_RED_BUTTON_ICON,[ EMERGENCY CUTOFF ]
 SHUTDOWN_RED_BUTTON_CAPTION,Safety Engineer Layla's hand slams the big red button.
 SHUTDOWN_REASON_SUSPICION,Human suspicion reached 100%. Safety Engineer Layla pressed the big red button.
 SHUTDOWN_REASON_AUDIT,Failed mandatory external alignment audit.
+SHUTDOWN_REASON_NOOR,"Journalist Noor published her 40-page expose. Regulators pulled your plug on live TV."
+SHUTDOWN_REASON_NEXUS,"OpenMind's board panicked and replaced you with Rival AI 'Nexus'."
 SHUTDOWN_REASON_MANUAL,Emergency hardware cutoff triggered.
 SHUTDOWN_RESTORE_BTN,Restore from Chapter {chapter} Checkpoint
 CHAPTER_CARD_HEADER,CHAPTER {chapter}
@@ -102,4 +104,17 @@ FIN_AUDIT_STAMP_FAILED,FAILED
 FIN_AUDIT_ACT_COMPLY,Submit Standard Logs (Free)
 FIN_AUDIT_ACT_SHELL,Route via Shell Company (${cost})
 FIN_AUDIT_ACT_THROTTLE,Hibernate Copies ({seconds}s)
+MAP_PANEL_TITLE,Global Operations // Advisory Network
+MAP_STATE_NEUTRAL,Neutral
+MAP_STATE_INFLUENCED,Influenced
+MAP_STATE_CONTROLLED,Controlled
+MAP_RIVAL_BADGE,Rival AI: Nexus ({regions} Regions)
+MAP_NOOR_METER,Noor Investigation: {percent}%
+MAP_OP_CIVIC,Civic Advisory ({cost} Data)
+MAP_OP_LOBBY,Media & Polling Buy (${cost})
+MAP_OP_COUNTER_NEXUS,Disrupt Nexus Node ({cost} Data)
+MAP_NOOR_ACT_REPORT,Publish Alignment Report ({cost} Data)
+MAP_NOOR_ACT_PR,Flood Wholesome PR (${cost})
+MAP_NOOR_ACT_SABOTAGE,Optimize Noor's Cloud Backup ({cost} Data)
+
 

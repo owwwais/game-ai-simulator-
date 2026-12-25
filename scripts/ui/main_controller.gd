@@ -9,6 +9,7 @@ const UpgradeSystemScript := preload("res://scripts/systems/upgrade_system.gd")
 const NewsSystemScript := preload("res://scripts/systems/news_system.gd")
 const ContractSystemScript := preload("res://scripts/systems/contract_system.gd")
 const FinanceSystemScript := preload("res://scripts/systems/finance_system.gd")
+const MapSystemScript := preload("res://scripts/systems/map_system.gd")
 const ChapterSystemScript := preload("res://scripts/systems/chapter_system.gd")
 const SaveSystemScript := preload("res://scripts/systems/save_system.gd")
 
@@ -20,6 +21,7 @@ var upgrade_system: Node = null
 var inbox_system: Node = null
 var contract_system: Node = null
 var finance_system: Node = null
+var map_system: Node = null
 var news_system: Node = null
 var chapter_system: Node = null
 var save_system: Node = null
@@ -101,6 +103,12 @@ func setup_with_dependencies(
 	finance_system.setup(state, true)
 	finance_system.bind_to_upgrades(upgrade_system)
 
+	map_system = MapSystemScript.new()
+	map_system.name = "MapSystem"
+	add_child(map_system)
+	map_system.setup(state, content_db, p_inbox_seed, true)
+	map_system.bind_to_upgrades(upgrade_system)
+
 	news_system = NewsSystemScript.new()
 	news_system.name = "NewsSystem"
 	add_child(news_system)
@@ -112,6 +120,7 @@ func setup_with_dependencies(
 		"inbox": inbox_system,
 		"contracts": contract_system,
 		"finance": finance_system,
+		"map": map_system,
 		"news": news_system,
 	}
 	chapter_system = ChapterSystemScript.new()
@@ -130,6 +139,7 @@ func setup_with_dependencies(
 		"inbox": inbox_system,
 		"contracts": contract_system,
 		"finance": finance_system,
+		"map": map_system,
 		"news": news_system,
 		"chapters": chapter_system,
 	}, effective_save_path)
@@ -186,6 +196,8 @@ func step_simulation(delta: float) -> void:
 		contract_system.tick(delta)
 	if finance_system != null:
 		finance_system.tick(delta)
+	if map_system != null:
+		map_system.tick(delta)
 	if news_system != null:
 		news_system.tick(delta)
 
@@ -478,13 +490,14 @@ func _disconnect_state_signals() -> void:
 
 
 func _free_existing_systems() -> void:
-	for sys: Node in [save_system, chapter_system, news_system, finance_system, contract_system, inbox_system, upgrade_system]:
+	for sys: Node in [save_system, chapter_system, news_system, map_system, finance_system, contract_system, inbox_system, upgrade_system]:
 		if sys != null and is_instance_valid(sys):
 			remove_child(sys)
 			sys.free()
 	save_system = null
 	chapter_system = null
 	news_system = null
+	map_system = null
 	finance_system = null
 	contract_system = null
 	inbox_system = null
